@@ -26,48 +26,46 @@ class mExtreccon {
 
     // BUSCAR POR EMAIL
     public function getByEmail(){
-        $sql = "SELECT * FROM usuario 
-                WHERE emailu = :emailu 
-                AND estusr = 1";
+        $sql = "SELECT iduser, emailu, claveu, exp_clave
+                FROM usuario
+                WHERE emailu = :emailu
+                AND estusr = 1
+                LIMIT 1";
         $modelo = new Conexion();
         $conexion = $modelo->get_conexion();
         $result = $conexion->prepare($sql);
+        if(!$result){
+            return false;
+        }
         $emailu = $this->getEmailu();
-        $result->bindParam(":emailu", $emailu);
+        $result->bindParam(":emailu", $emailu, PDO::PARAM_STR);
         $result->execute();
         return $result->fetch(PDO::FETCH_ASSOC);
     }
 
     // ACTUALIZAR CONTRASEÑA
     public function updPass(){
-        $sql = "UPDATE usuario 
-                SET passusu = :passusu, 
-                    claveu = :claveu 
-                WHERE iduser = :iduser";
+        $sql = "UPDATE usuario
+                SET passusu = :passusu,
+                    claveu = :claveu,
+                    exp_clave = :exp_clave
+                WHERE iduser = :iduser
+                AND estusr = 1";
         $modelo = new Conexion();
         $conexion = $modelo->get_conexion();
         $result = $conexion->prepare($sql);
+        if(!$result){
+            return false;
+        }
         $iduser = $this->getIduser();
         $passusu = $this->getPassusu();
-        $claveu = $this->getClaveu();
-        $result->bindParam(":iduser", $iduser);
-        $result->bindParam(":passusu", $passusu);
-        $result->bindParam(":claveu", $claveu);
+        $claveu = null;
+        $expClave = null;
+        $result->bindParam(":iduser", $iduser, PDO::PARAM_INT);
+        $result->bindParam(":passusu", $passusu, PDO::PARAM_STR);
+        $result->bindParam(":claveu", $claveu, PDO::PARAM_NULL);
+        $result->bindParam(":exp_clave", $expClave, PDO::PARAM_NULL);
         return $result->execute();
-    }
-
-    // LISTAR RECUPERACIONES (para la tabla de vextreccon.php)
-    public function getAll(){
-        $sql = "SELECT prinom, priapel, emailu, claveu 
-                FROM usuario 
-                WHERE claveu IS NOT NULL 
-                AND claveu != '' 
-                ORDER BY iduser DESC";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
-        $result = $conexion->prepare($sql);
-        $result->execute();
-        return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 ?>
