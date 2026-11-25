@@ -1,5 +1,6 @@
 <?php
-    require_once("models/mextreccon.php");
+    require_once __DIR__ . '/../models/conexion.php';
+    require_once __DIR__ . '/../models/mextreccon.php';
 
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
@@ -65,5 +66,5 @@
         }
     }
 
-    include("views/vextreccon.php");
+    include __DIR__ . '/../views/vextreccon.php';
 ?>
