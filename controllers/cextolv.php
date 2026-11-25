@@ -45,7 +45,7 @@
                     $claveTemp = bin2hex(random_bytes(6));
                     $mcextolv->setIduser($user['iduser']);
                     $mcextolv->setClaveu(password_hash($claveTemp, PASSWORD_DEFAULT));
-                    $mcextolv->setExpClave(date('Y-m-d H:i:s', strtotime('+30 minutes')));
+                    $mcextolv->setExpClave(date('Y-m-d H:i:s', strtotime('+5 minutes')));
 
                     if (!$mcextolv->saveClave()) {
                         $mensaje = "No se pudo generar la clave temporal. Inténtalo de nuevo.";
@@ -82,11 +82,11 @@
                                 . '<p>Recibimos una solicitud para restablecer tu contraseña en UrbanPaws.</p>'
                                 . '<p><strong>Clave temporal:</strong> <code>' . $claveHtml . '</code></p>'
                                 . '<p><a href="' . $enlaceHtml . '" style="display:inline-block;padding:10px 18px;background:#20372d;color:#ffffff;text-decoration:none;border-radius:6px;">Ir a cambiar contraseña</a></p>'
-                                . '<p>La clave es válida durante 30 minutos. Si no solicitaste este cambio, ignora este mensaje.</p>';
+                                . '<p>La clave es válida durante 5 minutos. Si no solicitaste este cambio, ignora este mensaje.</p>';
                             $mail->AltBody = "Hola " . $user['prinom'] . ",\n\n"
                                 . "Clave temporal: " . $claveTemp . "\n\n"
                                 . "Cambia tu contraseña aquí: " . $enlace . "\n\n"
-                                . "La clave es válida durante 30 minutos.";
+                                . "La clave es válida durante 5 minutos.";
 
                             $mail->send();
 

@@ -23,6 +23,20 @@
     $mensaje = "";
     $tipo_mensaje = "";
 
+    // Validación temprana: si llega emailu por GET/sesión y la clave ya fue usada o venció
+    if ($emailu !== "" && $ope !== "reset_password" && filter_var($emailu, FILTER_VALIDATE_EMAIL)) {
+        try {
+            $mcextreccon->setEmailu($emailu);
+            $userTmp = $mcextreccon->getByEmail();
+            if (!$userTmp || empty($userTmp['claveu']) || empty($userTmp['exp_clave']) || strtotime($userTmp['exp_clave']) < time()) {
+                $mensaje = "La clave temporal ya fue usada o ha expirado. Solicita una nueva.";
+                $tipo_mensaje = "danger";
+            }
+        } catch (\Throwable $e) {
+            error_log('Error al validar clave temporal temprana.');
+        }
+    }
+
     if($ope === "reset_password"){
         if(!filter_var($emailu, FILTER_VALIDATE_EMAIL)){
             $mensaje = "El correo electrónico no es válido.";
