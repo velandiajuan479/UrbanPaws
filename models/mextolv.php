@@ -1,6 +1,4 @@
 <?php
-require_once __DIR__ . '/conexion.php';
-
 class mExtolv {
     // Atributos
     private $iduser;
@@ -20,38 +18,39 @@ class mExtolv {
     function setClaveu($claveu){ $this->claveu = $claveu; }
     function setExpClave($expClave){ $this->expClave = $expClave; }
 
-    // BUSCAR POR EMAIL
+    // CONEXIÓN LOCAL (XAMPP / MySQL)
+    private function getPDO(){
+        $dsn = "mysql:host=localhost;dbname=UrbanPaws;charset=utf8mb4";
+        return new PDO($dsn, "root", "", array(
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        ));
+    }
+
+    // BUSCAR POR EMAIL (usuario activo)
     public function getByEmail(){
         $sql = "SELECT iduser, prinom, emailu, claveu, exp_clave
                 FROM usuario
                 WHERE emailu = :emailu
                 AND estusr = 1
                 LIMIT 1";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
+        $conexion = $this->getPDO();
         $result = $conexion->prepare($sql);
-        if(!$result){
-            return false;
-        }
         $emailu = $this->getEmailu();
         $result->bindParam(":emailu", $emailu, PDO::PARAM_STR);
         $result->execute();
         return $result->fetch(PDO::FETCH_ASSOC);
     }
 
-    // GUARDAR CLAVE TEMPORAL
+    // GUARDAR CLAVE TEMPORAL Y EXPIRACIÓN
     public function saveClave(){
         $sql = "UPDATE usuario
                 SET claveu = :claveu,
                     exp_clave = :exp_clave
                 WHERE iduser = :iduser
                 AND estusr = 1";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
+        $conexion = $this->getPDO();
         $result = $conexion->prepare($sql);
-        if(!$result){
-            return false;
-        }
         $iduser = $this->getIduser();
         $claveu = $this->getClaveu();
         $expClave = $this->getExpClave();

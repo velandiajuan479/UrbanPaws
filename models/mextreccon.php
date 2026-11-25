@@ -1,6 +1,4 @@
 <?php
-require_once __DIR__ . '/conexion.php';
-
 class mExtreccon {
     // Atributos
     private $iduser;
@@ -17,19 +15,24 @@ class mExtreccon {
     function setEmailu($emailu){ $this->emailu = $emailu; }
     function setPassusu($passusu){ $this->passusu = $passusu; }
 
-    // BUSCAR POR EMAIL
+    // CONEXIÓN LOCAL (XAMPP / MySQL)
+    private function getPDO(){
+        $dsn = "mysql:host=localhost;dbname=UrbanPaws;charset=utf8mb4";
+        return new PDO($dsn, "root", "", array(
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        ));
+    }
+
+    // BUSCAR POR EMAIL (usuario activo)
     public function getByEmail(){
         $sql = "SELECT iduser, emailu, claveu, exp_clave
                 FROM usuario
                 WHERE emailu = :emailu
                 AND estusr = 1
                 LIMIT 1";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
+        $conexion = $this->getPDO();
         $result = $conexion->prepare($sql);
-        if(!$result){
-            return false;
-        }
         $emailu = $this->getEmailu();
         $result->bindParam(":emailu", $emailu, PDO::PARAM_STR);
         $result->execute();
@@ -44,12 +47,8 @@ class mExtreccon {
                     exp_clave = NULL
                 WHERE iduser = :iduser
                 AND estusr = 1";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
+        $conexion = $this->getPDO();
         $result = $conexion->prepare($sql);
-        if(!$result){
-            return false;
-        }
         $iduser = $this->getIduser();
         $passusu = $this->getPassusu();
         $result->bindParam(":iduser", $iduser, PDO::PARAM_INT);
