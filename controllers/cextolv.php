@@ -12,10 +12,8 @@
 
     // ================== CONFIGURACIÓN SMTP (GMAIL) ==================
     // Reemplaza por tu correo Gmail y tu Contraseña de Aplicación (16 caracteres).
-    $smtpUser      = 'tu_correo@gmail.com';
-    $smtpPass      = 'tu_app_password';
-    $smtpFromEmail = 'tu_correo@gmail.com';
-    $smtpFromName  = 'UrbanPaws';
+    $smtpUser = 'tu_correo@gmail.com';
+    $smtpPass = 'tu_app_password';
     // ===============================================================
 
     $emailu = isset($_POST["emailu"]) && is_string($_POST["emailu"]) ? trim($_POST["emailu"]) : "";
@@ -69,10 +67,10 @@
                             $mail->SMTPAuth = true;
                             $mail->Username = $smtpUser;
                             $mail->Password = $smtpPass;
-                            $mail->SMTPSecure = 'tls';
+                            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                             $mail->Port = 587;
-                            $mail->setFrom($smtpFromEmail, $smtpFromName);
-                            $mail->addAddress((string) $user['emailu'], (string) $user['prinom']);
+                            $mail->setFrom($smtpUser, 'UrbanPaws');
+                            $mail->addAddress($emailu);
                             $mail->isHTML(true);
                             $mail->Subject = 'Clave temporal para restablecer tu contraseña';
 
