@@ -83,7 +83,7 @@
                             $mail->Body = '<p>Hola ' . $nombre . ',</p>'
                                 . '<p>Recibimos una solicitud para restablecer tu contraseña en UrbanPaws.</p>'
                                 . '<p><strong>Clave temporal:</strong> <code>' . $claveHtml . '</code></p>'
-                                . '<p><a href="' . $enlaceHtml . '">Ir a cambiar contraseña</a></p>'
+                                . '<p><a href="' . $enlaceHtml . '" style="display:inline-block;padding:10px 18px;background:#20372d;color:#ffffff;text-decoration:none;border-radius:6px;">Ir a cambiar contraseña</a></p>'
                                 . '<p>La clave es válida durante 30 minutos. Si no solicitaste este cambio, ignora este mensaje.</p>';
                             $mail->AltBody = "Hola " . $user['prinom'] . ",\n\n"
                                 . "Clave temporal: " . $claveTemp . "\n\n"
