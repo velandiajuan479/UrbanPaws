@@ -61,11 +61,6 @@ $authPage = isset($_GET['pg']) ? (int) $_GET['pg'] : 29;
                             <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>Ingresar
                         </button>
                     </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="registro-tab" data-auth-tab="registro" type="button" role="tab" aria-controls="registro" aria-selected="false">
-                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>Crear cuenta
-                        </button>
-                    </li>
                 </ul>
 
                 <div class="tab-content" id="authTabsContent">
@@ -125,11 +120,13 @@ $authPage = isset($_GET['pg']) ? (int) $_GET['pg'] : 29;
             secondaryLinks.classList.toggle('d-none', tab !== 'registro');
             const selectedButton = tab === 'registro' ? registrationTab : loginTab;
             const selectedPane = document.getElementById(tab === 'registro' ? 'registro' : 'login');
-            authTabs.querySelectorAll('[role="tab"]').forEach(function (button) {
-                const isSelected = button === selectedButton;
-                button.classList.toggle('active', isSelected);
-                button.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-            });
+            if (selectedButton) {
+                authTabs.querySelectorAll('[role="tab"]').forEach(function (button) {
+                    const isSelected = button === selectedButton;
+                    button.classList.toggle('active', isSelected);
+                    button.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                });
+            }
             document.querySelectorAll('#authTabsContent > .tab-pane').forEach(function (pane) {
                 pane.classList.remove('show', 'active');
             });
