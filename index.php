@@ -55,7 +55,7 @@ $authPage = isset($_GET['pg']) ? (int) $_GET['pg'] : 29;
                     <p class="welcome-lead">Gestiona con calma todo lo que hace bien a tu mascota.</p>
                 </div>
 
-                <ul class="nav auth-tabs" id="authTabs" role="tablist" aria-label="Acceso a UrbanPaws">
+                <ul class="nav auth-tabs d-none" id="authTabs" role="tablist" aria-label="Acceso a UrbanPaws">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="login-tab" data-auth-tab="login" type="button" role="tab" aria-controls="login" aria-selected="true">
                             <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>Ingresar
@@ -116,7 +116,6 @@ $authPage = isset($_GET['pg']) ? (int) $_GET['pg'] : 29;
         }
 
         function openAuthTab(tab) {
-            authTabs.classList.remove('d-none');
             secondaryLinks.classList.toggle('d-none', tab !== 'registro');
             const selectedButton = tab === 'registro' ? registrationTab : loginTab;
             const selectedPane = document.getElementById(tab === 'registro' ? 'registro' : 'login');
