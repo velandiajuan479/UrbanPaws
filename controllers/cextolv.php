@@ -4,8 +4,6 @@
     use PHPMailer\PHPMailer\SMTP;
 
     require_once __DIR__ . '/../vendor/autoload.php';
-    require_once __DIR__ . '/../models/config.php';
-    require_once __DIR__ . '/../models/conexion.php';
     require_once __DIR__ . '/../models/mextolv.php';
 
     if (session_status() === PHP_SESSION_NONE) {

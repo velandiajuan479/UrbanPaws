@@ -431,3 +431,6 @@ INSERT INTO `perfil` (`idperf`, `nomperf`, `estper`) VALUES
 (1, 'Paseador', NULL),
 (2, 'Cliente', NULL),
 (3, 'Admin', NULL);
+
+INSERT INTO `usuario` (`docu`, `prinom`, `seconom`, `priapel`, `segapel`, `emailu`, `teleu`, `foto`, `passusu`, `claveu`, `exp_clave`, `estusr`, `ECMusr`, `idubi`) VALUES
+(1000000001, 'Demo', NULL, 'UrbanPaws', NULL, 'demo@urbanpaws.com', '3000000001', NULL, '$2y$10$W5ktaKUr0P7Gl7NVy1rYBu3quX7FxyZX71.ala.Tg7x0iAf1x/YTy', NULL, NULL, 1, 0, NULL);
