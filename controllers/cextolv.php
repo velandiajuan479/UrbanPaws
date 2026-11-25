@@ -12,8 +12,8 @@
 
     // ================== CONFIGURACIÓN SMTP (GMAIL) ==================
     // Reemplaza por tu correo Gmail y tu Contraseña de Aplicación (16 caracteres).
-    $smtpUser = 'tu_correo@gmail.com';
-    $smtpPass = 'tu_app_password';
+    $smtpUser = 'preubasbedano@gmail.com';
+    $smtpPass = 'hwhwlbtigtryuwin';
     // ===============================================================
 
     $emailu = isset($_POST["emailu"]) && is_string($_POST["emailu"]) ? trim($_POST["emailu"]) : "";
