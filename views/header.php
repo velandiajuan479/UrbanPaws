@@ -38,6 +38,9 @@ $serviceActive = in_array($currentPg, $navGroups['servicios'], true);
 $billingActive = in_array($currentPg, $navGroups['facturacion'], true);
 $managementActive = in_array($currentPg, $navGroups['gestion'], true);
 $pqrsActive = in_array($currentPg, $navGroups['pqrs'], true);
+$nomPerfHeader = strtolower($displayRole);
+$esAdminHeader = strpos($nomPerfHeader, 'admin') !== false;
+$puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nomPerfHeader, 'paseador') !== false;
 ?>
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
 <header class="barsup">

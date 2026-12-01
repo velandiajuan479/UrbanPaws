@@ -4,70 +4,56 @@ class mExtreccon {
     private $iduser;
     private $emailu;
     private $passusu;
-    private $claveu;
-    private $prinom;
-    private $priapel;
 
     // GETTERS
     function getIduser(){ return $this->iduser; }
     function getEmailu(){ return $this->emailu; }
     function getPassusu(){ return $this->passusu; }
-    function getClaveu(){ return $this->claveu; }
-    function getPrinom(){ return $this->prinom; }
-    function getPriapel(){ return $this->priapel; }
 
     // SETTERS
     function setIduser($iduser){ $this->iduser = $iduser; }
     function setEmailu($emailu){ $this->emailu = $emailu; }
     function setPassusu($passusu){ $this->passusu = $passusu; }
-    function setClaveu($claveu){ $this->claveu = $claveu; }
-    function setPrinom($prinom){ $this->prinom = $prinom; }
-    function setPriapel($priapel){ $this->priapel = $priapel; }
 
-    // BUSCAR POR EMAIL
+    // CONEXIÓN LOCAL (XAMPP / MySQL)
+    private function getPDO(){
+        $dsn = "mysql:host=localhost;dbname=UrbanPaws;charset=utf8mb4";
+        return new PDO($dsn, "root", "", array(
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        ));
+    }
+
+    // BUSCAR POR EMAIL (usuario activo)
     public function getByEmail(){
-        $sql = "SELECT * FROM usuario 
-                WHERE emailu = :emailu 
-                AND estusr = 1";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
+        $sql = "SELECT iduser, emailu, claveu, exp_clave
+                FROM usuario
+                WHERE emailu = :emailu
+                AND estusr = 1
+                LIMIT 1";
+        $conexion = $this->getPDO();
         $result = $conexion->prepare($sql);
         $emailu = $this->getEmailu();
-        $result->bindParam(":emailu", $emailu);
+        $result->bindParam(":emailu", $emailu, PDO::PARAM_STR);
         $result->execute();
         return $result->fetch(PDO::FETCH_ASSOC);
     }
 
-    // ACTUALIZAR CONTRASEÑA
+    // ACTUALIZAR CONTRASEÑA Y LIMPIAR CLAVE TEMPORAL
     public function updPass(){
-        $sql = "UPDATE usuario 
-                SET passusu = :passusu, 
-                    claveu = :claveu 
-                WHERE iduser = :iduser";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
+        $sql = "UPDATE usuario
+                SET passusu = :passusu,
+                    claveu = NULL,
+                    exp_clave = NULL
+                WHERE iduser = :iduser
+                AND estusr = 1";
+        $conexion = $this->getPDO();
         $result = $conexion->prepare($sql);
         $iduser = $this->getIduser();
         $passusu = $this->getPassusu();
-        $claveu = $this->getClaveu();
-        $result->bindParam(":iduser", $iduser);
-        $result->bindParam(":passusu", $passusu);
-        $result->bindParam(":claveu", $claveu);
+        $result->bindParam(":iduser", $iduser, PDO::PARAM_INT);
+        $result->bindParam(":passusu", $passusu, PDO::PARAM_STR);
         return $result->execute();
-    }
-
-    // LISTAR RECUPERACIONES (para la tabla de vextreccon.php)
-    public function getAll(){
-        $sql = "SELECT prinom, priapel, emailu, claveu 
-                FROM usuario 
-                WHERE claveu IS NOT NULL 
-                AND claveu != '' 
-                ORDER BY iduser DESC";
-        $modelo = new Conexion();
-        $conexion = $modelo->get_conexion();
-        $result = $conexion->prepare($sql);
-        $result->execute();
-        return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 ?>

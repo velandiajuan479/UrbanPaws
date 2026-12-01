@@ -40,8 +40,9 @@ CREATE TABLE IF NOT EXISTS usuario(
     emailu VARCHAR(255) UNIQUE,
     teleu VARCHAR(20) UNIQUE,
     foto VARCHAR(255),
-    passusu VARCHAR(255) UNIQUE,
-    claveu VARCHAR(255) UNIQUE,
+    passusu VARCHAR(255) NULL,
+    claveu VARCHAR(255) NULL,
+    exp_clave DATETIME NULL,
     estusr TINYINT(1),
     ECMusr TINYINT(1),
     idubi BIGINT(10),
@@ -316,6 +317,8 @@ INSERT IGNORE INTO `perfil` (`idperf`, `nomperf`, `estper`) VALUES
 (2, 'Cliente', NULL),
 (3, 'Admin', NULL);
 
+INSERT INTO `usuario` (`docu`, `prinom`, `seconom`, `priapel`, `segapel`, `emailu`, `teleu`, `foto`, `passusu`, `claveu`, `exp_clave`, `estusr`, `ECMusr`, `idubi`) VALUES
+(1000000001, 'Demo', NULL, 'UrbanPaws', NULL, 'demo@urbanpaws.com', '3000000001', NULL, '$2y$10$W5ktaKUr0P7Gl7NVy1rYBu3quX7FxyZX71.ala.Tg7x0iAf1x/YTy', NULL, NULL, 1, 0, NULL);
 INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, ordpag, descpag) VALUES
 (1,  'Inicio',                        'Inicio',       '1', 'fa-solid fa-house',             'home.php?pg=1',  10,  'Vista vusucli.php (dashboard)'),
 (2,  'Administradores',               'Admin',        '1', 'fa-solid fa-user-shield',       'home.php?pg=2',  20,  'Vista vusuadmin.php (gestion de usuarios, roles y paginas)'),

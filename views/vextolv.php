@@ -22,12 +22,12 @@
                     <input type="email" name="emailu" id="recover_emailu" class="form-control" placeholder="correo@ejemplo.com" autocomplete="email" required>
                 </div>
             </div>
-            <button type="submit" class="btn btn-dark w-100"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Solicitar instrucciones</button>
+            <button type="submit" class="btn btn-dark w-100"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>&nbsp;Solicitar instrucciones</button>
         </form>
         <div class="auth-secondary-links">
             <a href="#login" data-auth-back>Volver a iniciar sesión</a>
             <span aria-hidden="true">·</span>
-            <a href="#recuperar" data-auth-reset>Ya tengo mi clave temporal</a>
+            <a href="index.php?pg=30" data-auth-reset>Ya tengo mi clave temporal</a>
         </div>
     </section>
 </div>
