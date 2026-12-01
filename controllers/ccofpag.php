@@ -31,9 +31,9 @@ $mcofval->setIddom(2);
 $datIco = $mcofval->getByDom();
 
 
-$valoresEstado = $mcofval->getAll() ?: [];
-$datMost = array_values(array_filter($valoresEstado, static function ($valor) {
-    return (int) $valor['iddom'] === 1 && in_array((int) $valor['idval'], [1, 2], true);
+$mcofval->setIddom(1);
+$datMost = array_values(array_filter($mcofval->getByDom() ?: [], static function ($valor) {
+    return in_array((int) $valor['idval'], [1, 2], true);
 }));
 
 if ($ope == "toggle" && $_SERVER['REQUEST_METHOD'] === 'POST' && $tokenValido) {

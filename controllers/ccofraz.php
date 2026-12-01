@@ -8,8 +8,9 @@ if (empty($_SESSION['token_cofraz'])) {
 
 $mcofraz = new mCofraz();
 $mcofval = new mCofval();
-$datEst = array_values(array_filter($mcofval->getAll() ?: [], static function ($valor) {
-    return (int) $valor['iddom'] === 1 && in_array((int) $valor['idval'], [1, 2], true);
+$mcofval->setIddom(1);
+$datEst = array_values(array_filter($mcofval->getByDom() ?: [], static function ($valor) {
+    return in_array((int) $valor['idval'], [1, 2], true);
 }));
 $errorRaza = null;
 $nombreRaza = '';
