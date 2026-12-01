@@ -12,10 +12,10 @@
             </p>
         </div>
 
-        <a href="home.php?pg=17" class="btn btn-primary">
+        <?php if (up_puede_ver(17)) { ?><a href="home.php?pg=17" class="btn btn-primary">
             <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
             Nueva factura
-        </a>
+        </a><?php } ?>
 
     </div>
 

@@ -24,7 +24,7 @@ $profileInitial = function_exists('mb_substr') ? mb_strtoupper(mb_substr($profil
             <div><dt><i class="fa-solid fa-envelope" aria-hidden="true"></i>Correo</dt><dd><?= htmlspecialchars($profileEmail !== '' ? $profileEmail : 'Sin correo registrado', ENT_QUOTES, 'UTF-8') ?></dd></div>
             <div><dt><i class="fa-solid fa-fingerprint" aria-hidden="true"></i>Número de cuenta</dt><dd>#<?= $profileId ?></dd></div>
         </dl>
-        <a href="home.php?pg=7&amp;iduser=<?= $profileId ?>" class="btn btn-primary w-100">Actualizar mis datos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <?php if (up_puede_ver(7)) { ?><a href="home.php?pg=7&amp;iduser=<?= $profileId ?>" class="btn btn-primary w-100">Actualizar mis datos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><?php } ?>
     </article>
 
     <div class="profile-side">
@@ -34,15 +34,15 @@ $profileInitial = function_exists('mb_substr') ? mb_strtoupper(mb_substr($profil
             <h2>La información al día hace más fácil cada visita.</h2>
             <p>Mantén actualizados tus datos de contacto para estar cerca de las novedades de tus servicios.</p>
         </section>
-        <a href="home.php?pg=9&amp;iduser=<?= $profileId ?>" class="card profile-link-card">
+        <?php if (up_puede_ver(9)) { ?><a href="home.php?pg=9&amp;iduser=<?= $profileId ?>" class="card profile-link-card">
             <span class="tile-icon"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
             <span><strong>Mis mascotas</strong><small>Ve a sus perfiles y detalles de cuidado.</small></span>
             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </a>
-        <a href="home.php?pg=7&amp;iduser=<?= $profileId ?>" class="card profile-link-card">
+        </a><?php } ?>
+        <?php if (up_puede_ver(7)) { ?><a href="home.php?pg=7&amp;iduser=<?= $profileId ?>" class="card profile-link-card">
             <span class="tile-icon"><i class="fa-solid fa-address-card" aria-hidden="true"></i></span>
             <span><strong>Datos personales</strong><small>Revisa tu información de contacto.</small></span>
             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </a>
+        </a><?php } ?>
     </div>
 </section>
