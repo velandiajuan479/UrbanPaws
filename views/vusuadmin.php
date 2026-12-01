@@ -16,9 +16,9 @@
     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($msgErr, ENT_QUOTES, 'UTF-8') ?></div>
 <?php } ?>
 
-<a href="home.php?pg=22" class="btn btn-outline-primary mb-3">
+<?php if (up_puede_ver(22)) { ?><a href="home.php?pg=22" class="btn btn-outline-primary mb-3">
     <i class="fa-solid fa-inbox" aria-hidden="true"></i> Abrir PQRFS
-</a>
+</a><?php } ?>
 
 <!-- ============== FORMULARIO USUARIO ============== -->
 <div class="card card-form p-4">
@@ -288,7 +288,7 @@
                     <?php }} else { ?>
                         <tr>
                             <td colspan="4">No hay páginas registradas. Crea las páginas desde
-                                <a href="home.php?pg=23">Páginas</a>.</td>
+                                <?php if (up_puede_ver(23)) { ?><a href="home.php?pg=23">Páginas</a><?php } else { ?>Páginas<?php } ?>.</td>
                         </tr>
                     <?php } ?>
                 </tbody>

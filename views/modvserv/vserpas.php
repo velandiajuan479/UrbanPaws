@@ -36,7 +36,7 @@ $minFecha = date('Y-m-d', strtotime('+2 days'));
         <div class="alert alert-warning">
             <i class="fa-solid fa-triangle-exclamation"></i>
             No has seleccionado una ruta válida.
-            <a href="home.php?pg=11">Volver a rutas disponibles</a>.
+            <?php if (up_puede_ver(11)) { ?><a href="home.php?pg=11">Volver a rutas disponibles</a>.<?php } ?>
         </div>
     <?php } else { ?>
     <section class="form-grid">
@@ -88,7 +88,7 @@ $minFecha = date('Y-m-d', strtotime('+2 days'));
                         <?php }} ?>
                     </select>
                     <?php if (empty($datMas)) { ?>
-                        <div class="form-text">No tienes mascotas registradas. <a href="home.php?pg=9">Registrar mascota</a>.</div>
+                        <div class="form-text">No tienes mascotas registradas. <?php if (up_puede_ver(9)) { ?><a href="home.php?pg=9">Registrar mascota</a><?php } ?></div>
                     <?php } ?>
                 </div>
 
@@ -114,7 +114,7 @@ $minFecha = date('Y-m-d', strtotime('+2 days'));
 
                 <div class="form-group col-md-11">
                     <button type="submit" class="btn btn-primary">Solicitar paseo</button>
-                    <a href="home.php?pg=11" class="btn btn-secondary">Volver</a>
+                    <?php if (up_puede_ver(11)) { ?><a href="home.php?pg=11" class="btn btn-secondary">Volver</a><?php } ?>
                 </div>
             </form>
         </section>
