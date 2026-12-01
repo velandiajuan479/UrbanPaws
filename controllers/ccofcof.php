@@ -14,12 +14,35 @@ $dtOn = null;
 $mcofcof = new mCofcof;
 $mcofcof->setIdconf($idconf);
 
+if (empty($_SESSION['token_cofcof'])) {
+    $_SESSION['token_cofcof'] = bin2hex(random_bytes(32));
+}
+$csrfTokenCofcof = $_SESSION['token_cofcof'];
+$tokenValido = isset($_POST['csrf_token'])
+    && is_string($_POST['csrf_token'])
+    && hash_equals($csrfTokenCofcof, $_POST['csrf_token']);
+
+if ($ope == "toggle") {
+    $idconfValido = filter_var($_POST['idconf'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tokenValido && $idconfValido) {
+        $mcofcof->setIdconf($idconfValido);
+        $mcofcof->toggleEstacon();
+    }
+    echo '<script>window.location.href = "home.php?pg=25";</script>';
+    exit();
+}
+
 if($ope == "save") {
+    $estadoValido = filter_var($estacon, FILTER_VALIDATE_INT);
+    if (!in_array($estadoValido, [1, 2], true)) {
+        echo '<script>alert("Estado inválido.");window.location.href = "home.php?pg=25";</script>';
+        exit();
+    }
     $mcofcof->setNomcon($nomcon);
     $mcofcof->setLogocon($logocon);
     $mcofcof->setEmailcon($emailcon);
     $mcofcof->setTelecon($telecon);
-    $mcofcof->setEstacon($estacon);
+    $mcofcof->setEstacon($estadoValido);
 
     if($idconf){
         $mcofcof->upd();
@@ -42,8 +65,10 @@ if($ope == "edi" AND $idconf) {
 }
 
 $mcofvalEst = new mCofVal;
-$mcofvalEst->setIddom(1);
-$datEst = $mcofvalEst->getByDom();
+$valoresEstado = $mcofvalEst->getAll() ?: [];
+$datEst = array_values(array_filter($valoresEstado, static function ($valor) {
+    return (int) $valor['iddom'] === 1 && in_array((int) $valor['idval'], [1, 2], true);
+}));
 
 $datAll = $mcofcof->getAll();
 ?>

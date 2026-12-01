@@ -35,12 +35,12 @@
         <div class="col-md-4">
             <i class="fa-solid fa-paw"></i>
             <label class="form-label">Raza <span class="text-danger">*</span></label>
-            <select name="razamasc" class="form-control form-select" data-autocomplete required>
+            <select name="idraz" class="form-control form-select" data-autocomplete required>
                 <option value="">Seleccionar raza...</option>
                 <?php if ($datRaz) { foreach ($datRaz AS $rz) { ?>
-                <option value="<?= $rz['codval'] ?>"
-                    <?= ($dtOn && $dtOn['razamasc'] == $rz['codval']) ? 'selected' : '' ?>>
-                    <?= $rz['codval'] ?>
+                <option value="<?= (int) $rz['idraz'] ?>"
+                    <?= ($dtOn && (int) ($dtOn['idraz'] ?? 0) === (int) $rz['idraz']) ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($rz['nomraz'], ENT_QUOTES, 'UTF-8') ?>
                 </option>
                 <?php }} ?>
             </select>
@@ -120,6 +120,11 @@
 
         <!-- Botones -->
         <div class="col-md-12 mt-4 text-end">
+            <?php if ($dtOn) { ?>
+                <a href="home.php?pg=9" class="btn btn-secondary" aria-label="Cancelar edición">
+                    <i class="fa-solid fa-xmark"></i> Cancelar
+                </a>
+            <?php } ?>
             <button type="submit" class="btn btn-primary" aria-label="Guardar mascota">
                 <i class="fa-solid fa-floppy-disk fa-xl"></i>
             </button>
@@ -132,84 +137,114 @@
 
 <div class="card card-form mt-4">
     <h5 class="mb-3">
-        <i class="fa-solid fa-table-list"></i>
+        <i class="fa-solid fa-paw"></i>
         Historial de Mascotas
     </h5>
-    <div class="table-responsive">
-        <table id="mitabla" class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Mascota</th>
-                    <th>Sexo</th>
-                    <th>Raza</th>
-                    <th>Tamaño</th>
-                    <th>Dueño</th>
-                    <th>Detalles</th>
-                    <th>Carnet</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if ($datAll) { foreach ($datAll AS $dt) { ?>
-                <tr>
-                    <td>
-                        <strong>
-                            <?php if (!empty($dt['fotomasc'])) { ?>
-                                <button type="button" class="btn btn-link p-0" data-preview-src="<?= htmlspecialchars($dt['fotomasc'], ENT_QUOTES, 'UTF-8') ?>" data-preview-mode="image" data-preview-title="Foto de <?= htmlspecialchars($dt['nommasc'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <img src="<?= htmlspecialchars($dt['fotomasc'], ENT_QUOTES, 'UTF-8') ?>" alt="Ver foto de la mascota" height="35" class="rounded me-1">
+    <div data-card-table data-card-sort-label="Mascota" data-card-filters
+         data-card-filter-active-label="Activas" data-card-filter-inactive-label="Inactivas">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xxl-4 g-3" data-card-list>
+            <?php if ($datAll) { foreach ($datAll as $dt) {
+                $nombreMascota = htmlspecialchars((string) ($dt['nommasc'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $descripcionMascota = trim((string) ($dt['descmasc'] ?? ''));
+                $enfermedadesMascota = trim((string) ($dt['enfermasc'] ?? ''));
+                $mascotaActiva = (int) ($dt['actmasc'] ?? 1) === 1;
+            ?>
+                <div class="col" data-card-item data-card-status="<?= $mascotaActiva ? 'active' : 'inactive' ?>" data-card-sort="<?= $nombreMascota ?>">
+                    <article class="card h-100">
+                        <?php if (!empty($dt['fotomasc'])) { ?>
+                            <div class="ratio ratio-16x9">
+                                <button type="button" class="btn p-0 border-0 w-100"
+                                        data-preview-src="<?= htmlspecialchars($dt['fotomasc'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-preview-mode="image"
+                                        data-preview-title="Foto de <?= $nombreMascota ?>"
+                                        aria-label="Ver foto de <?= $nombreMascota ?>">
+                                    <img src="<?= htmlspecialchars($dt['fotomasc'], ENT_QUOTES, 'UTF-8') ?>"
+                                         alt="Foto de <?= $nombreMascota ?>" class="w-100 h-100 object-fit-cover rounded-top">
                                 </button>
-                            <?php } else { ?>
-                                <i class="fa-solid fa-paw"></i>
-                            <?php } ?>
-                            <?= (int) $dt["idmasc"] ?> <?= htmlspecialchars($dt["nommasc"], ENT_QUOTES, 'UTF-8') ?>
-                        </strong>
-                    </td>
-                    <td>
-                        <?php if ($dt["sexmasc"] == 'Hembra') { ?>
-                            <span class="badge bg-danger"><i class="fa-solid fa-venus"></i> Hembra</span>
-                        <?php } else { ?>
-                            <span class="badge bg-primary"><i class="fa-solid fa-mars"></i> Macho</span>
+                            </div>
                         <?php } ?>
-                    </td>
-                    <td><?= $dt["razamasc"] ?></td>
-                    <td><?= htmlspecialchars($dt["sizemasc"] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
-                    <td><?= $dt["nomdueno"] ? $dt["nomdueno"] : 'Sin dueño' ?></td>
-                    <td>
-                        <small>
-                            <?= $dt["descmasc"] ?>
-                            <br>
-                            <em>Enfermedades:</em> <?= $dt["enfermasc"] ?>
-                        </small>
-                    </td>
-                    <td>
-                        <?php if (!empty($dt["fotovacu"])) {
-                            $extTabla = strtolower((string) pathinfo($dt['fotovacu'], PATHINFO_EXTENSION)); ?>
-                            <button type="button" class="btn btn-link p-0" data-preview-src="<?= htmlspecialchars($dt['fotovacu'], ENT_QUOTES, 'UTF-8') ?>" data-preview-mode="frame" data-preview-title="Carnet de vacunas de <?= htmlspecialchars($dt['nommasc'], ENT_QUOTES, 'UTF-8') ?>" title="Ver carnet">
-                                <?php if (in_array($extTabla, ['jpg', 'jpeg', 'png'], true)) { ?>
-                                    <img src="<?= htmlspecialchars($dt['fotovacu'], ENT_QUOTES, 'UTF-8') ?>" alt="Carnet de vacunas" height="35" class="rounded">
-                                <?php } else { ?>
-                                    <i class="fa-solid fa-file-medical fa-2x"></i>
+                        <div class="card-body p-2 p-sm-3">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <h6 class="card-title mb-0">#<?= (int) $dt['idmasc'] ?> <?= $nombreMascota ?></h6>
+                                <span class="badge <?= $mascotaActiva ? 'bg-success' : 'bg-danger' ?> text-nowrap">
+                                    <?= htmlspecialchars((string) ($dt['estado'] ?? 'Sin estado'), ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            </div>
+                            <dl class="row mb-0 small">
+                                <dt class="col-4">Sexo</dt>
+                                <dd class="col-8">
+                                    <?php if (($dt['sexmasc'] ?? '') === 'Hembra') { ?>
+                                        <span class="badge bg-danger"><i class="fa-solid fa-venus" aria-hidden="true"></i> Hembra</span>
+                                    <?php } elseif (($dt['sexmasc'] ?? '') === 'Macho') { ?>
+                                        <span class="badge bg-primary"><i class="fa-solid fa-mars" aria-hidden="true"></i> Macho</span>
+                                    <?php } else { ?>
+                                        <?= htmlspecialchars((string) ($dt['sexmasc'] ?? '—'), ENT_QUOTES, 'UTF-8') ?>
+                                    <?php } ?>
+                                </dd>
+                                <dt class="col-4">Raza</dt>
+                                <dd class="col-8"><?= htmlspecialchars((string) ($dt['razamasc'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
+                                <dt class="col-4">Tamaño</dt>
+                                <dd class="col-8"><?= htmlspecialchars((string) ($dt['sizemasc'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></dd>
+                                <?php if ($esAdmin || $esPaseador) { ?>
+                                    <dt class="col-4">Dueño</dt>
+                                    <dd class="col-8"><?= !empty($dt['nomdueno']) ? htmlspecialchars((string) $dt['nomdueno'], ENT_QUOTES, 'UTF-8') : 'Sin dueño' ?></dd>
                                 <?php } ?>
-                            </button>
-                        <?php } else { echo '—'; } ?>
-                    </td>
-                    <td>
-                        <a href="home.php?pg=9&ope=edi&idmasc=<?= (int) $dt['idmasc'] ?>" title="editar">
-                            <i class="fa-solid fa-pencil fa-2x"></i>
-                        </a>
-                        <form action="home.php?pg=9&ope=eli" method="POST" class="d-inline"
-                              onsubmit="return confirm('¿Eliminar la mascota?')">
-                            <input type="hidden" name="idmasc" value="<?= (int) $dt['idmasc'] ?>">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                            <button type="submit" class="btn btn-link p-0" title="borrar" aria-label="Eliminar <?= htmlspecialchars($dt['nommasc'], ENT_QUOTES, 'UTF-8') ?>">
-                                <i class="fa-solid fa-trash-can fa-2x"></i>
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-                <?php }} ?>
-            </tbody>
-        </table>
+                                <dt class="col-12 mb-0">Descripción</dt>
+                                <dd class="col-12 text-break"><?= $descripcionMascota !== '' ? nl2br(htmlspecialchars($descripcionMascota, ENT_QUOTES, 'UTF-8')) : '—' ?></dd>
+                                <dt class="col-12 mb-0">Enfermedades</dt>
+                                <dd class="col-12 text-break"><?= $enfermedadesMascota !== '' ? nl2br(htmlspecialchars($enfermedadesMascota, ENT_QUOTES, 'UTF-8')) : '—' ?></dd>
+                            </dl>
+                            <?php if (!empty($dt['fotovacu'])) {
+                                $extTabla = strtolower((string) pathinfo($dt['fotovacu'], PATHINFO_EXTENSION)); ?>
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-link p-0"
+                                            data-preview-src="<?= htmlspecialchars($dt['fotovacu'], ENT_QUOTES, 'UTF-8') ?>"
+                                            data-preview-mode="frame"
+                                            data-preview-title="Carnet de vacunas de <?= $nombreMascota ?>"
+                                            title="Ver carnet">
+                                        <?php if (in_array($extTabla, ['jpg', 'jpeg', 'png'], true)) { ?>
+                                            <img src="<?= htmlspecialchars($dt['fotovacu'], ENT_QUOTES, 'UTF-8') ?>"
+                                                 alt="Carnet de vacunas de <?= $nombreMascota ?>" height="35" class="rounded">
+                                        <?php } else { ?>
+                                            <i class="fa-solid fa-file-medical" aria-hidden="true"></i> Ver carnet
+                                        <?php } ?>
+                                    </button>
+                                </div>
+                            <?php } ?>
+                        </div>
+                        <div class="card-footer border-0 pt-0 pb-3 px-3">
+                            <hr class="mt-0 mb-3 text-muted opacity-25">
+                            <div class="vid-actions-bar" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;">
+                                <a href="home.php?pg=9&ope=edi&idmasc=<?= (int) $dt['idmasc'] ?>"
+                                   class="btn btn-accent shadow-sm w-100" title="Editar mascota" aria-label="Editar <?= $nombreMascota ?>">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                </a>
+                                <form action="home.php?pg=9&ope=toggle" method="POST" class="m-0 d-grid">
+                                    <input type="hidden" name="idmasc" value="<?= (int) $dt['idmasc'] ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <button type="submit" class="btn btn-outline-secondary w-100 shadow-sm"
+                                            title="<?= $mascotaActiva ? 'Desactivar' : 'Activar' ?> mascota"
+                                            aria-label="<?= $mascotaActiva ? 'Desactivar' : 'Activar' ?> <?= $nombreMascota ?>">
+                                        <i class="fa-solid <?= $mascotaActiva ? 'fa-toggle-on' : 'fa-toggle-off' ?>" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                                <form action="home.php?pg=9&ope=eli" method="POST" class="m-0 d-grid"
+                                      onsubmit="return confirm('¿Eliminar la mascota?')">
+                                    <input type="hidden" name="idmasc" value="<?= (int) $dt['idmasc'] ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <button type="submit" class="btn btn-outline-secondary shadow-sm w-100" title="Eliminar mascota"
+                                            aria-label="Eliminar <?= $nombreMascota ?>">
+                                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            <?php }} else { ?>
+                <div class="col-12 text-muted">No hay mascotas registradas.</div>
+            <?php } ?>
+        </div>
     </div>
 </div>
 
