@@ -16,6 +16,10 @@
     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($msgErr, ENT_QUOTES, 'UTF-8') ?></div>
 <?php } ?>
 
+<?php if (up_puede_ver(22)) { ?><a href="home.php?pg=22" class="btn btn-outline-primary mb-3">
+    <i class="fa-solid fa-inbox" aria-hidden="true"></i> Abrir PQRFS
+</a><?php } ?>
+
 <!-- ============== FORMULARIO USUARIO ============== -->
 <div class="card card-form p-4">
     <h4 class="section-title">
@@ -195,11 +199,15 @@
                                aria-label="Editar usuario <?= htmlspecialchars($dt['prinom'], ENT_QUOTES, 'UTF-8') ?>">
                                 <i class="fa-solid fa-pencil fa-2x"></i>
                             </a>
-                            <a href="home.php?pg=2&ope=eli&iduser=<?= (int) $dt['iduser'] ?>" title="borrar"
-                               onclick="return confirm('¿Está seguro que desea eliminar este usuario?');"
-                               aria-label="Eliminar usuario <?= htmlspecialchars($dt['prinom'], ENT_QUOTES, 'UTF-8') ?>">
-                                <i class="fa-solid fa-trash-can fa-2x"></i>
-                            </a>
+                            <form method="POST" action="home.php?pg=2&amp;ope=eli" class="d-inline"
+                                  onsubmit="return confirm('¿Está seguro que desea eliminar este usuario?');">
+                                <input type="hidden" name="iduser" value="<?= (int) $dt['iduser'] ?>">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <button type="submit" class="btn btn-link p-0 text-danger" title="borrar"
+                                        aria-label="Eliminar usuario <?= htmlspecialchars($dt['prinom'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <i class="fa-solid fa-trash-can fa-2x"></i>
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 <?php }} else { ?>
@@ -280,7 +288,7 @@
                     <?php }} else { ?>
                         <tr>
                             <td colspan="4">No hay páginas registradas. Crea las páginas desde
-                                <a href="home.php?pg=23">Páginas</a>.</td>
+                                <?php if (up_puede_ver(23)) { ?><a href="home.php?pg=23">Páginas</a><?php } else { ?>Páginas<?php } ?>.</td>
                         </tr>
                     <?php } ?>
                 </tbody>

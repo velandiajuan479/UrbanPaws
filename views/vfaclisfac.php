@@ -10,9 +10,23 @@ $valor = function ($clave) {
 
 <section class="container billing-page" style="padding: 2.5rem 1.5rem;">
 
-    <div style="margin-bottom: 2rem;">
-        <h1 style="color: var(--brand-dark); font-size: 2rem; margin-bottom: .3rem;">Listado de Facturas</h1>
-        <p style="color: var(--text-muted);">Historial de facturas generadas al finalizar los paseos.</p>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+
+        <div>
+            <h1 style="color: var(--brand-dark); font-size: 2rem; margin-bottom: .3rem;">
+                Listado de Facturas
+            </h1>
+
+            <p style="color: var(--text-muted);">
+                Historial y gestión de facturas generadas.
+            </p>
+        </div>
+
+        <?php if (up_puede_ver(17)) { ?><a href="home.php?pg=17" class="btn btn-primary">
+            <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+            Nueva factura
+        </a><?php } ?>
+
     </div>
 
     <?php if ($errorFactura) { ?>
