@@ -1,53 +1,31 @@
 <?php
 
 require_once("models/mfacfac.php");
+require_once("models/mfatdatfac.php");
 
-$idfac = isset($_REQUEST["idfac"]) ? $_REQUEST["idfac"] : NULL;
-$fechfac = isset($_POST["fechfac"]) ? $_POST["fechfac"] : NULL;
-$preciolin = isset($_POST["preciolin"]) ? $_POST["preciolin"] : NULL;
-$estafac = isset($_POST["estafac"]) ? $_POST["estafac"] : NULL;
-$comenfac = isset($_POST["comenfac"]) ? $_POST["comenfac"] : NULL;
-$iduser = isset($_POST["iduser"]) ? $_POST["iduser"] : NULL;
-$iddetfac = isset($_POST["iddetfac"]) ? $_POST["iddetfac"] : NULL;
-
-$ope = isset($_REQUEST["ope"]) ? $_REQUEST["ope"] : 0;
-
-$dton = NULL;
+$idfac = isset($_REQUEST["idfac"]) ? (int) $_REQUEST["idfac"] : 0;
 
 $mfacfac = new mfacfac();
+$mfatdatfac = new mfatdatfac();
 
 $datAll = $mfacfac->getAll();
 
-$mfacfac->setIdfac($idfac);
+if ($idfac <= 0 && $datAll) {
+    $idfac = (int) $datAll[0]["idfac"];
+}
 
-if ($ope == "save") {
+$dtFactura = null;
+$datDetalle = [];
+$subtotalDetalle = 0;
 
-    $mfacfac->setFechfac($fechfac);
-    $mfacfac->setPreciolin($preciolin);
-    $mfacfac->setEstafac($estafac);
-    $mfacfac->setComenfac($comenfac);
-    $mfacfac->setIduser($iduser);
-    $mfacfac->setIddetfac($iddetfac);
+if ($idfac > 0) {
+    $mfacfac->setIdfac($idfac);
+    $dtFactura = $mfacfac->getOne();
+    $datDetalle = $mfatdatfac->getByFactura($idfac);
 
-    if ($idfac) {
-        $mfacfac->upd();
-    } else {
-        $mfacfac->save();
+    foreach ($datDetalle as $linea) {
+        $subtotalDetalle += (float) ($linea["subtotal"] ?? 0);
     }
-
-    $datAll = $mfacfac->getAll();
-}
-
-if ($ope == "eli" && $idfac) {
-
-    $mfacfac->del();
-
-    $datAll = $mfacfac->getAll();
-}
-
-if ($ope == "edi" && $idfac) {
-
-    $dton = $mfacfac->getOne();
 }
 
 ?>
