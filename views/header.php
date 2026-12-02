@@ -6,7 +6,7 @@ $displayRole = trim((string) ($_SESSION['nomperf'] ?? ''));
 $initial = function_exists('mb_substr') ? mb_strtoupper(mb_substr($displayName, 0, 1, 'UTF-8'), 'UTF-8') : strtoupper(substr($displayName, 0, 1));
 $navGroups = [
     'servicios' => [11, 13, 14],
-    'facturacion' => [17, 18, 19, 20],
+    'facturacion' => [18, 19, 20],
     'gestion' => [2, 3, 4, 5, 6, 7, 8, 23, 24, 25, 26, 27],
 ];
 $serviceActive = in_array($currentPg, $navGroups['servicios'], true);
@@ -53,7 +53,6 @@ $managementActive = in_array($currentPg, $navGroups['gestion'], true);
                     </a>
                     <ul class="dropdown-menu" id="facturacion-menu">
                         <li><span class="dropdown-header">Documentos y pagos</span></li>
-                        <li><a class="dropdown-item" href="home.php?pg=17"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>Nueva factura</a></li>
                         <li><a class="dropdown-item" href="home.php?pg=19"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i>Listado de facturas</a></li>
                         <li><a class="dropdown-item" href="home.php?pg=18"><i class="fa-solid fa-list" aria-hidden="true"></i>Detalle de factura</a></li>
                         <li><a class="dropdown-item" href="home.php?pg=20"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Reporte de facturas</a></li>

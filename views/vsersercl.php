@@ -28,6 +28,7 @@
                                 <th>Hora fin</th>
                                 <th>Precio</th>
                                 <th>Estado</th>
+                                <th>Factura</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -42,12 +43,21 @@
                                 <td>
                                     <?php if ($dt['estapas'] == 'Aceptado') { ?>
                                         <span class="badge bg-success">Aceptado</span>
+                                    <?php } elseif ($dt['estapas'] == 'Finalizado') { ?>
+                                        <span class="badge bg-info text-dark">Finalizado</span>
                                     <?php } elseif ($dt['estapas'] == 'Rechazado') { ?>
                                         <span class="badge bg-danger">Rechazado</span>
                                     <?php } else { ?>
                                         <span class="badge bg-warning text-dark"><?= $dt['estapas'] ?></span>
                                     <?php } ?>
-                                </td>
+                                 </td>
+                                 <td>
+                                    <?php if (!empty($dt['idfac'])) { ?>
+                                        <a href="home.php?pg=17&idfac=<?= (int) $dt['idfac'] ?>" class="btn btn-primary btn-sm">
+                                            <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Ver factura
+                                        </a>
+                                    <?php } else { echo '—'; } ?>
+                                 </td>
                             </tr>
                             <?php }} ?>
                         </tbody>
