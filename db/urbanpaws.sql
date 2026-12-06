@@ -369,7 +369,7 @@ WHERE p.idpag IN (1,4,7,9,11,13,14,15,17,18,19,20)
 INSERT INTO pagxper (idpag, idperf)
 SELECT p.idpag, 1
 FROM pagina p
-WHERE p.idpag IN (1,3,4,7,11,12,13,14,15,17,19)
+WHERE p.idpag IN (1,3,4,6,7,11,12,13,14,15,17,19)
   AND NOT EXISTS (
     SELECT 1 FROM pagxper px WHERE px.idpag = p.idpag AND px.idperf = 1
 );
@@ -426,3 +426,24 @@ SELECT 'Ruta Chapinero', 3.50, u.iduser, 'Calle 85 # 12-34', 'Frente al parque',
 FROM usuario u
 WHERE u.docu = 900000002
   AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.iduser = u.iduser AND r.nomrut = 'Ruta Chapinero');
+
+CREATE TABLE IF NOT EXISTS certificado_antecedentes (
+    idcert  BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
+    iduser  BIGINT(10) NOT NULL,
+    archivo VARCHAR(80) NOT NULL,
+    nomorig VARCHAR(150) NOT NULL,
+    fecsub  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estcert VARCHAR(15) NOT NULL DEFAULT 'en_validacion',
+    obsrev  VARCHAR(255) NULL,
+    idrev   BIGINT(10) NULL,
+    fecrev  DATETIME NULL,
+    FOREIGN KEY (iduser) REFERENCES usuario(iduser),
+    FOREIGN KEY (idrev)  REFERENCES usuario(iduser),
+    INDEX idx_cert_user (iduser, estcert)
+) ENGINE=InnoDB;
+
+INSERT INTO pagxper (idpag, idperf)
+SELECT p.idpag, 1
+FROM pagina p
+WHERE p.idpag = 6
+  AND NOT EXISTS (SELECT 1 FROM pagxper px WHERE px.idpag = p.idpag AND px.idperf = 1);
