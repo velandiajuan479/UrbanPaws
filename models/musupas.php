@@ -58,9 +58,16 @@ class mUsuPas
             'promedio' => NULL,
         );
 
+        // Solo consultas SELECT sobre tablas existentes. No modifica BD.
         try {
             $conexion = $this->conexion();
+        } catch (Exception $e) {
+            ManejoErrorPas($e);
+            $this->setError('No fue posible cargar el resumen de tu panel.');
+            return $resumen;
+        }
 
+        try {
             $sqlRutas = "SELECT COUNT(*) AS total,
                                 SUM(CASE WHEN estarut = 1 THEN 1 ELSE 0 END) AS activas
                          FROM ruta WHERE iduser = :iduser";
@@ -72,7 +79,12 @@ class mUsuPas
                 $resumen['rutas'] = (int) $fila['total'];
                 $resumen['rutas_activas'] = (int) $fila['activas'];
             }
+        } catch (Exception $e) {
+            ManejoErrorPas($e);
+            $this->setError('No fue posible cargar el resumen de tus rutas.');
+        }
 
+        try {
             $sqlPaseos = "SELECT COUNT(*) AS total,
                                  SUM(CASE WHEN UPPER(COALESCE(p.estapas, '')) IN ('SOLICITADO', 'PENDIENTE') THEN 1 ELSE 0 END) AS pendientes,
                                  SUM(CASE WHEN UPPER(COALESCE(p.estapas, '')) IN ('ACEPTADO', 'APROBADO') THEN 1 ELSE 0 END) AS aceptados,
@@ -101,7 +113,12 @@ class mUsuPas
                 $resumen['proximos'] = (int) $fila['proximos'];
                 $resumen['hoy'] = (int) $fila['hoy'];
             }
+        } catch (Exception $e) {
+            ManejoErrorPas($e);
+            $this->setError('No fue posible cargar el resumen de tus servicios.');
+        }
 
+        try {
             $sqlCal = "SELECT COUNT(*) AS total, ROUND(AVG(puntuacion), 1) AS promedio
                        FROM calificacion
                        WHERE idpaseador = :iduser";
@@ -113,13 +130,12 @@ class mUsuPas
                 $resumen['calificaciones'] = (int) $fila['total'];
                 $resumen['promedio'] = $fila['promedio'] !== NULL ? (string) $fila['promedio'] : NULL;
             }
-
-            return $resumen;
         } catch (Exception $e) {
             ManejoErrorPas($e);
-            $this->setError('No fue posible cargar el resumen de tu panel.');
-            return $resumen;
+            // Calificaciones no bloquea el resto del panel.
         }
+
+        return $resumen;
     }
 
     public function getSolicitudes($limite = 8)

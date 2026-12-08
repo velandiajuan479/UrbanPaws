@@ -180,7 +180,7 @@
                             <div class="pas-progress" aria-hidden="true"><span style="width: <?= $pct ?>%"></span></div>
                         </li>
                     <?php } ?>
-                </ul>
+                </ul>   
             <?php } else { ?>
                 <p class="pas-empty"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i>Aún no hay datos de servicios para mostrar.</p>
             <?php } ?>
