@@ -22,8 +22,11 @@ $pasRol = $pasRol !== '' ? $pasRol : 'Paseador UrbanPaws';
 $pasModelo = new mUsuPas();
 $pasModelo->setIduser($pasId);
 $resumenPas = $pasModelo->getResumen();
-$solicitudesPas = $pasModelo->getSolicitudes(6);
-$rutasPas = $pasModelo->getRutas(6);
+$solicitudesPas = $pasModelo->getSolicitudes(8);
+$proximosPas = $pasModelo->getProximos(6);
+$rutasPas = $pasModelo->getRutas(8);
+$serviciosEstado = $pasModelo->getServiciosPorEstado();
+$serviciosTipo = $pasModelo->getServiciosPorTipo(5);
 $errorPas = $pasModelo->getError();
 
 if (!function_exists('pas_clase_estado')) {
@@ -76,6 +79,41 @@ if (!function_exists('pas_fecha')) {
         }
         $marca = strtotime((string) $valor);
         return $marca !== false ? date('d/m/Y H:i', $marca) : 'Sin fecha';
+    }
+}
+
+if (!function_exists('pas_hora')) {
+    function pas_hora($valor)
+    {
+        if (empty($valor)) {
+            return '—';
+        }
+        $marca = strtotime((string) $valor);
+        return $marca !== false ? date('H:i', $marca) : '—';
+    }
+}
+
+if (!function_exists('pas_precio')) {
+    function pas_precio($valor)
+    {
+        if ($valor === NULL || $valor === '') {
+            return 'Sin precio';
+        }
+        return '$' . number_format((float) $valor, 0, ',', '.');
+    }
+}
+
+if (!function_exists('pas_inicial')) {
+    function pas_inicial($nombre)
+    {
+        $nombre = trim((string) $nombre);
+        if ($nombre === '') {
+            return 'U';
+        }
+        if (function_exists('mb_substr')) {
+            return mb_strtoupper(mb_substr($nombre, 0, 1, 'UTF-8'), 'UTF-8');
+        }
+        return strtoupper(substr($nombre, 0, 1));
     }
 }
 ?>
