@@ -1,54 +1,127 @@
-CREATE DATABASE IF NOT EXISTS UrbanPaws;
+-- =====================================================================
+--  URBANPAWS - Base de datos (version ordenada)
+--  Se puede ejecutar varias veces sin error (CREATE IF NOT EXISTS,
+--  INSERT IGNORE y "NOT EXISTS"). Los nombres de tablas y columnas
+--  NO cambian respecto a la version anterior, asi que el PHP sigue igual.
+--
+--  INDICE
+--    1. Catalogos ........ ubicacion, dominio, valor, perfil, config
+--    2. Acceso ........... modulo, pagina, pagxper
+--    3. Usuarios ......... usuario, antecedente, userxante, userxper
+--    4. Mascotas ......... raza_mascota, mascotas, duenomasc
+--    5. Rutas y paseos ... ruta, paseo, servicio, calificacion
+--    6. Facturacion ...... detallefac, factura
+--    7. PQRSF ............ pqrsf
+--    8. Datos iniciales (en el mismo orden de las tablas)
+-- =====================================================================
+
+CREATE DATABASE IF NOT EXISTS UrbanPaws
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE UrbanPaws;
+SET NAMES utf8mb4;
+
+
+-- =====================================================================
+-- 1. CATALOGOS
+-- =====================================================================
 
 CREATE TABLE IF NOT EXISTS ubicacion(
-    idubi BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    nomubi VARCHAR(35),
+    idubi   BIGINT PRIMARY KEY AUTO_INCREMENT,
+    nomubi  VARCHAR(35),
     depaubi VARCHAR(20)
 );
 
 CREATE TABLE IF NOT EXISTS dominio(
-    iddom BIGINT(11) PRIMARY KEY AUTO_INCREMENT,
+    iddom  BIGINT PRIMARY KEY AUTO_INCREMENT,
     nomdom VARCHAR(70),
     actdom VARCHAR(3)
 );
 
+CREATE TABLE IF NOT EXISTS valor(
+    idval   BIGINT PRIMARY KEY AUTO_INCREMENT,
+    codval  VARCHAR(255),
+    paraval VARCHAR(255),
+    estaval VARCHAR(3),
+    iddom   BIGINT,
+    FOREIGN KEY (iddom) REFERENCES dominio(iddom)
+);
+
 CREATE TABLE IF NOT EXISTS perfil(
-    idperf BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
+    idperf  BIGINT PRIMARY KEY AUTO_INCREMENT,
     nomperf VARCHAR(50),
-    estper INT(3)
+    estper  INT
+);
+
+CREATE TABLE IF NOT EXISTS config(
+    idconf   BIGINT PRIMARY KEY AUTO_INCREMENT,
+    nomcon   VARCHAR(25),
+    logocon  VARCHAR(255),
+    emailcon VARCHAR(255),
+    telecon  VARCHAR(20),
+    estacon  INT
+);
+
+
+-- =====================================================================
+-- 2. ACCESO: modulo -> pagina -> pagxper <- perfil
+--    modulo agrupa paginas en el menu; pagxper dice que perfil ve que pagina.
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS modulo(
+    idmod   BIGINT PRIMARY KEY AUTO_INCREMENT,
+    nommod  VARCHAR(50),
+    icomod  VARCHAR(50) NULL,
+    estamod VARCHAR(3),
+    ordmod  INT,
+    idperf  BIGINT NULL            -- sin uso: los permisos van en pagxper
 );
 
 CREATE TABLE IF NOT EXISTS pagina(
-    idpag INT(3) PRIMARY KEY AUTO_INCREMENT,
-    titpag VARCHAR(100),
-    nompag VARCHAR(25),
+    idpag   INT PRIMARY KEY AUTO_INCREMENT,
+    titpag  VARCHAR(100),
+    nompag  VARCHAR(25),
     mostpag VARCHAR(3),
-    icopag VARCHAR(100),
-    rutpag VARCHAR(255),
-    ordpag INT(3),
-    descpag TEXT
+    icopag  VARCHAR(100),
+    rutpag  VARCHAR(255),
+    idmod   BIGINT NULL,
+    ordpag  INT,
+    descpag TEXT,
+    FOREIGN KEY (idmod) REFERENCES modulo(idmod)
 );
 
+CREATE TABLE IF NOT EXISTS pagxper(
+    idpag  INT,
+    idperf BIGINT,
+    PRIMARY KEY (idpag, idperf),
+    FOREIGN KEY (idpag)  REFERENCES pagina(idpag),
+    FOREIGN KEY (idperf) REFERENCES perfil(idperf)
+);
+
+
+-- =====================================================================
+-- 3. USUARIOS
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS usuario(
-    iduser BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    docu BIGINT(12) UNIQUE NOT NULL,
-    prinom VARCHAR(100),
-    seconom VARCHAR(100),
-    priapel VARCHAR(100),
-    segapel VARCHAR(100),
-    emailu VARCHAR(255) UNIQUE,
-    teleu VARCHAR(20) UNIQUE,
-    foto VARCHAR(255),
-    passusu VARCHAR(255) NULL,
-    claveu VARCHAR(255) NULL,
-    exp_clave DATETIME NULL,
-    estusr TINYINT(1),
-    ECMusr TINYINT(1),
-    idubi BIGINT(10),
-    advusr INT(11) NOT NULL DEFAULT 0,
-    multausr DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    vetousr TINYINT(1) NOT NULL DEFAULT 0,
+    iduser     BIGINT PRIMARY KEY AUTO_INCREMENT,
+    docu       BIGINT UNIQUE NOT NULL,
+    prinom     VARCHAR(100),
+    seconom    VARCHAR(100),
+    priapel    VARCHAR(100),
+    segapel    VARCHAR(100),
+    emailu     VARCHAR(255) UNIQUE,
+    teleu      VARCHAR(20) UNIQUE,
+    foto       VARCHAR(255),
+    passusu    VARCHAR(255) NULL,
+    claveu     VARCHAR(255) NULL,
+    exp_clave  DATETIME NULL,
+    estusr     TINYINT(1),
+    ECMusr     TINYINT(1),
+    idubi      BIGINT,
+    -- sanciones
+    advusr     INT NOT NULL DEFAULT 0,
+    multausr   DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    vetousr    TINYINT(1) NOT NULL DEFAULT 0,
     sancionusr VARCHAR(20) NULL,
     fecsancion DATETIME NULL,
     obssancion VARCHAR(255) NULL,
@@ -56,364 +129,365 @@ CREATE TABLE IF NOT EXISTS usuario(
 );
 
 CREATE TABLE IF NOT EXISTS antecedente(
-    idante BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
+    idante  BIGINT PRIMARY KEY AUTO_INCREMENT,
     tipante VARCHAR(50),
     desante TEXT,
     fechante DATE,
-    iduser BIGINT(10),
+    iduser  BIGINT,
     FOREIGN KEY (iduser) REFERENCES usuario(iduser)
 );
 
 CREATE TABLE IF NOT EXISTS userxante(
-    iduser BIGINT(10),
-    idante BIGINT(10),
+    iduser BIGINT,
+    idante BIGINT,
+    PRIMARY KEY (iduser, idante),
     FOREIGN KEY (iduser) REFERENCES usuario(iduser),
     FOREIGN KEY (idante) REFERENCES antecedente(idante)
 );
 
 CREATE TABLE IF NOT EXISTS userxper(
-    iduser BIGINT(10),
-    idperf BIGINT(10),
+    iduser BIGINT,
+    idperf BIGINT,
+    PRIMARY KEY (iduser, idperf),
     FOREIGN KEY (iduser) REFERENCES usuario(iduser),
     FOREIGN KEY (idperf) REFERENCES perfil(idperf)
 );
 
+
+-- =====================================================================
+-- 4. MASCOTAS
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS raza_mascota(
-    idraz BIGINT(11) PRIMARY KEY AUTO_INCREMENT,
+    idraz  BIGINT PRIMARY KEY AUTO_INCREMENT,
     nomraz VARCHAR(255) NOT NULL UNIQUE,
     actraz TINYINT(1) NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS mascotas(
-    idmasc BIGINT(30) PRIMARY KEY AUTO_INCREMENT,
-    nommasc VARCHAR(50),
-    sexmasc VARCHAR(10),
-    fotovacu VARCHAR(255),
-    fotomasc VARCHAR(255),
-    razamasc VARCHAR(70),
-    descmasc TEXT,
+    idmasc    BIGINT PRIMARY KEY AUTO_INCREMENT,
+    nommasc   VARCHAR(50),
+    sexmasc   VARCHAR(10),
+    fotovacu  VARCHAR(255),
+    fotomasc  VARCHAR(255),
+    razamasc  VARCHAR(70),
+    descmasc  TEXT,
     enfermasc TEXT,
-    iduser BIGINT(10),
-    sizemasc varchar(20) DEFAULT NULL,
-    actmasc TINYINT(1) NOT NULL DEFAULT 1,
-    idraz BIGINT(11) NULL,
+    iduser    BIGINT,
+    sizemasc  VARCHAR(20) DEFAULT NULL,
+    actmasc   TINYINT(1) NOT NULL DEFAULT 1,
+    idraz     BIGINT NULL,
     FOREIGN KEY (iduser) REFERENCES usuario(iduser),
-    FOREIGN KEY (idraz) REFERENCES raza_mascota(idraz)
+    FOREIGN KEY (idraz)  REFERENCES raza_mascota(idraz)
 );
 
 CREATE TABLE IF NOT EXISTS duenomasc(
-    iddueno BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    iduser BIGINT(10),
-    idmasc BIGINT(30),
+    iddueno BIGINT PRIMARY KEY AUTO_INCREMENT,
+    iduser  BIGINT,
+    idmasc  BIGINT,
     FOREIGN KEY (iduser) REFERENCES usuario(iduser),
     FOREIGN KEY (idmasc) REFERENCES mascotas(idmasc)
 );
 
+
+-- =====================================================================
+-- 5. RUTAS Y PASEOS
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS ruta(
-    idrut INT(6) PRIMARY KEY AUTO_INCREMENT,
-    nomrut VARCHAR(50),
-    distrut DECIMAL(7,2),
-    iduser BIGINT(10),
-    direccion_rut VARCHAR(255) NULL,
+    idrut          INT PRIMARY KEY AUTO_INCREMENT,
+    nomrut         VARCHAR(50),
+    distrut        DECIMAL(7,2),
+    iduser         BIGINT,                 -- paseador dueño de la ruta
+    direccion_rut  VARCHAR(255) NULL,
     referencia_rut VARCHAR(255) NULL,
-    idubi BIGINT(10) NULL,
-    estarut BIGINT(11) NOT NULL DEFAULT 1,
-    horaini TIME NULL,
-    horafin TIME NULL,
-    precioini DECIMAL(10,2) NOT NULL DEFAULT 0,
+    idubi          BIGINT NULL,
+    estarut        BIGINT NOT NULL DEFAULT 1,
+    horaini        TIME NULL,
+    horafin        TIME NULL,
+    precioini      DECIMAL(10,2) NOT NULL DEFAULT 0,
     KEY idx_ruta_ubi (idubi),
     KEY idx_ruta_user_est (iduser, estarut),
-    FOREIGN KEY (iduser) REFERENCES usuario(iduser)
+    FOREIGN KEY (iduser) REFERENCES usuario(iduser),
+    FOREIGN KEY (idubi)  REFERENCES ubicacion(idubi)
 );
 
 CREATE TABLE IF NOT EXISTS paseo(
-    idpas BIGINT(5) PRIMARY KEY AUTO_INCREMENT,
-    estapas VARCHAR(20),
-    servtipo VARCHAR(100) NOT NULL,
-    inicio_programado DATETIME,
-    fin_programado DATETIME NULL,
-    idmasc BIGINT(30),
-    idrut INT(6),
-    iduser BIGINT(10),
-    descserv TEXT,
-    idpaseador BIGINT(10) NULL,
-    precio_pactado DECIMAL(10,2) NULL,
-    direccion_pactada VARCHAR(255) NULL,
-    referencia_pactada VARCHAR(255) NULL,
-    fecha_cancelacion DATETIME NULL,
-    motivo_cancelacion TEXT NULL,
-    cancelado_por BIGINT(10) NULL,
-    cancelacion_tardia TINYINT(1) NOT NULL DEFAULT 0,
+    idpas               BIGINT PRIMARY KEY AUTO_INCREMENT,
+    estapas             VARCHAR(20),
+    servtipo            VARCHAR(100) NOT NULL,
+    inicio_programado   DATETIME,
+    fin_programado      DATETIME NULL,
+    idmasc              BIGINT,
+    idrut               INT,
+    iduser              BIGINT,            -- cliente
+    descserv            TEXT,
+    idpaseador          BIGINT NULL,
+    precio_pactado      DECIMAL(10,2) NULL,
+    direccion_pactada   VARCHAR(255) NULL,
+    referencia_pactada  VARCHAR(255) NULL,
+    -- cancelacion
+    fecha_cancelacion   DATETIME NULL,
+    motivo_cancelacion  TEXT NULL,
+    cancelado_por       BIGINT NULL,
+    cancelacion_tardia  TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_paseo_paseador_fecha (idpaseador, inicio_programado, fin_programado),
     KEY idx_paseo_cliente_estado (iduser, estapas),
-    FOREIGN KEY (idmasc) REFERENCES mascotas(idmasc),
-    FOREIGN KEY (idrut) REFERENCES ruta(idrut),
-    FOREIGN KEY (iduser) REFERENCES usuario(iduser)
+    FOREIGN KEY (idmasc)        REFERENCES mascotas(idmasc),
+    FOREIGN KEY (idrut)         REFERENCES ruta(idrut),
+    FOREIGN KEY (iduser)        REFERENCES usuario(iduser),
+    FOREIGN KEY (idpaseador)    REFERENCES usuario(iduser),
+    FOREIGN KEY (cancelado_por) REFERENCES usuario(iduser)
 );
 
 CREATE TABLE IF NOT EXISTS servicio(
-    idserv BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    idpas BIGINT(10),
-    idrut INT(6),
-    iduser BIGINT(10),
+    idserv  BIGINT PRIMARY KEY AUTO_INCREMENT,
+    idpas   BIGINT,
+    idrut   INT,
+    iduser  BIGINT,
     tipserv VARCHAR(100) NULL DEFAULT 'Paseo',
-    FOREIGN KEY (idpas) REFERENCES paseo(idpas),
-    FOREIGN KEY (idrut) REFERENCES ruta(idrut),
+    FOREIGN KEY (idpas)  REFERENCES paseo(idpas),
+    FOREIGN KEY (idrut)  REFERENCES ruta(idrut),
     FOREIGN KEY (iduser) REFERENCES usuario(iduser)
 );
 
+CREATE TABLE IF NOT EXISTS calificacion(
+    idcal      BIGINT PRIMARY KEY AUTO_INCREMENT,
+    puntuacion TINYINT(1) NOT NULL,
+    comentario TEXT NULL,
+    idpas      BIGINT NOT NULL,
+    idcliente  BIGINT NOT NULL,
+    idpaseador BIGINT NOT NULL,
+    FOREIGN KEY (idpas)      REFERENCES paseo(idpas),
+    FOREIGN KEY (idcliente)  REFERENCES usuario(iduser),
+    FOREIGN KEY (idpaseador) REFERENCES usuario(iduser)
+);
+
+
+-- =====================================================================
+-- 6. FACTURACION
+--    (los importes eran DECIMAL(6,2): maximo 9999.99, y una ruta de
+--     25000 ya no cabia. Ahora DECIMAL(10,2).)
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS detallefac(
-    iddetfac BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    timpfin TIME,
-    subtotal DECIMAL(6,2),
-    idrut INT(6),
-    idserv BIGINT(10),
-    idmasc BIGINT(30),
-    FOREIGN KEY (idrut) REFERENCES ruta(idrut),
+    iddetfac BIGINT PRIMARY KEY AUTO_INCREMENT,
+    timpfin  TIME,
+    subtotal DECIMAL(10,2),
+    idrut    INT,
+    idserv   BIGINT,
+    idmasc   BIGINT,
+    FOREIGN KEY (idrut)  REFERENCES ruta(idrut),
     FOREIGN KEY (idserv) REFERENCES servicio(idserv),
     FOREIGN KEY (idmasc) REFERENCES mascotas(idmasc)
 );
 
 CREATE TABLE IF NOT EXISTS factura(
-    idfac BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    fechfac DATE,
-    preciolin DECIMAL(6,2),
-    estafac BOOLEAN,
-    comenfac TEXT,
-    iduser BIGINT(10),
-    iddetfac BIGINT(10),
-    FOREIGN KEY (iduser) REFERENCES usuario(iduser),
+    idfac     BIGINT PRIMARY KEY AUTO_INCREMENT,
+    fechfac   DATE,
+    preciolin DECIMAL(10,2),
+    estafac   BOOLEAN,
+    comenfac  TEXT,
+    iduser    BIGINT,
+    iddetfac  BIGINT,
+    FOREIGN KEY (iduser)   REFERENCES usuario(iduser),
     FOREIGN KEY (iddetfac) REFERENCES detallefac(iddetfac)
 );
 
-CREATE TABLE IF NOT EXISTS pqrsf (
-    idpqr BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    tippqr VARCHAR(50) NOT NULL,
+
+-- =====================================================================
+-- 7. PQRSF
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS pqrsf(
+    idpqr   BIGINT PRIMARY KEY AUTO_INCREMENT,
+    tippqr  VARCHAR(50) NOT NULL,
     descpqr TEXT NOT NULL,
     fechpqr DATE NOT NULL,
-    iduser BIGINT(10) NOT NULL,
+    iduser  BIGINT NOT NULL,
     FOREIGN KEY (iduser) REFERENCES usuario(iduser)
 );
 
-CREATE TABLE IF NOT EXISTS config(
-    idconf BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    nomcon VARCHAR(25),
-    logocon VARCHAR(255),
-    emailcon VARCHAR(255),
-    telecon VARCHAR(20),
-    estacon INT(3)
-);
 
-CREATE TABLE IF NOT EXISTS modulo(
-    idmod   BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    nommod  VARCHAR(50),
-    icomod VARCHAR(50) NULL,
-    estamod VARCHAR(3),
-    ordmod  INT(3),
-    idperf BIGINT(10)
-);
+-- =====================================================================
+-- 8. DATOS INICIALES
+-- =====================================================================
 
-CREATE TABLE IF NOT EXISTS pagxper(
-    idpag INT(3),
-    idperf BIGINT(10),
-    FOREIGN KEY (idpag) REFERENCES pagina(idpag),
-    FOREIGN KEY (idperf) REFERENCES perfil(idperf)
-);
+-- ---- 8.1 Ubicacion ---------------------------------------------------
+INSERT IGNORE INTO ubicacion (idubi, nomubi, depaubi) VALUES
+(9001, 'Chapinero', 'Bogota');
 
-CREATE TABLE IF NOT EXISTS valor(
-    idval  BIGINT(11) PRIMARY KEY AUTO_INCREMENT,
-    codval VARCHAR(255),
-    paraval VARCHAR(255),
-    estaval VARCHAR(3),
-    iddom  BIGINT(11),
-    FOREIGN KEY (iddom) REFERENCES dominio(iddom)
-);
-
-CREATE TABLE IF NOT EXISTS calificacion (
-    idcal BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
-    puntuacion TINYINT(1) NOT NULL,
-    comentario TEXT NULL,
-    idpas BIGINT(5) NOT NULL,
-    idcliente BIGINT(10) NOT NULL,
-    idpaseador BIGINT(10) NOT NULL,
-    FOREIGN KEY (idpas) REFERENCES paseo(idpas),
-    FOREIGN KEY (idcliente) REFERENCES usuario(iduser),
-    FOREIGN KEY (idpaseador) REFERENCES usuario(iduser)
-);
-
-INSERT IGNORE INTO `dominio` (`iddom`, `nomdom`, `actdom`) VALUES
-(1, 'Estado', '1'),
-(2, 'Iconos', '1'),
-(3, 'Razas', '1'),
-(4, 'Tamaño Mascota', '1'),
+-- ---- 8.2 Dominios ----------------------------------------------------
+INSERT IGNORE INTO dominio (iddom, nomdom, actdom) VALUES
+(1, 'Estado',           '1'),
+(2, 'Iconos',           '1'),
+(3, 'Razas',            '1'),
+(4, 'Tamaño Mascota',   '1'),
 (5, 'Tipo de servicio', '1');
 
-INSERT IGNORE INTO `valor` (`idval`, `codval`, `paraval`, `estaval`, `iddom`) VALUES
--- ESTADOS
-(1, 'Activo',     '', '1', 1),
-(2, 'Inactivo',   '', '1', 1),
-(3, 'Solicitado', '', '1', 1),
-(4, 'Cancelado', '', '1', 1),
-(5, 'Terminado', '', '1', 1),
+-- ---- 8.3 Valores (agrupados por dominio) -----------------------------
+INSERT IGNORE INTO valor (idval, codval, paraval, estaval, iddom) VALUES
+-- Dominio 1: Estados
+(1,    'Activo',     '', '1', 1),
+(2,    'Inactivo',   '', '1', 1),
+(3,    'Solicitado', '', '1', 1),
+(4,    'Cancelado',  '', '1', 1),
+(5,    'Terminado',  '', '1', 1),
+(1036, 'Aceptado',   '', '1', 1),
+(1037, 'Rechazado',  '', '1', 1),
 
--- Tamaño Masc
-(10, 'Pequeño', '', '1', 4),
-(11, 'Mediano', '', '1', 4),
-(12, 'Grande', '', '1', 4),
+-- Dominio 3: Razas (antes estaba vacio y la mascota de prueba no se creaba)
+(100,  'Mestizo',          '', '1', 3),
+(101,  'Criollo',          '', '1', 3),
+(102,  'Labrador',         '', '1', 3),
+(103,  'Golden Retriever', '', '1', 3),
+(104,  'Pastor Aleman',    '', '1', 3),
+(105,  'Poodle',           '', '1', 3),
 
--- tipo servicio
-(20, 'Individual', '', '1', 5),
-(21, 'Grupal', '', '1', 5),
+-- Dominio 4: Tamaño de mascota
+(10,   'Pequeño', '', '1', 4),
+(11,   'Mediano', '', '1', 4),
+(12,   'Grande',  '', '1', 4),
 
+-- Dominio 5: Tipo de servicio
+(20,   'Individual', '', '1', 5),
+(21,   'Grupal',     '', '1', 5),
 
--- ICONOS
-(1001, 'fa fa-school', NULL, '1', 2),
-(1002, 'fa fa-user-graduate', NULL, '1', 2),
-(1003, 'fa fa-book-open', NULL, '1', 2),
-(1004, 'fa fa-file', NULL, '1', 2),
-(1005, 'fa fa-address-card', NULL, '1', 2),
-(1006, 'fa fa-graduation-cap', NULL, '1', 2),
-(1007, 'fa fa-cube', NULL, '1', 2),
-(1008, 'fa fa-user', NULL, '1', 2),
-(1009, 'fa fa-gear', NULL, '1', 2),
-(1010, 'fa fa-coins', NULL, '1', 2),
-(1011, 'fa fa-address-book', NULL, '1', 2),
-(1012, 'fa fa-bars', NULL, '1', 2),
-(1013, 'fa fa-bug', NULL, '1', 2),
-(1014, 'fa fa-calendar', NULL, '1', 2),
-(1015, 'fa fa-calendar', NULL, '1', 2),
-(1016, 'fa fa-clipboard', NULL, '1', 2),
-(1017, 'fa fa-clipboard-check', NULL, '1', 2),
-(1018, 'fa fa-code', NULL, '1', 2),
-(1019, 'fa fa-comment', NULL, '1', 2),
-(1020, 'fa fa-computer', NULL, '1', 2),
-(1021, 'fa fa-cookie', NULL, '1', 2),
-(1022, 'fa fa-cubes', NULL, '1', 2),
-(1023, 'fa fa-envelope', NULL, '1', 2),
-(1024, 'fa-hard-drive', NULL, '1', 2),
-(1025, 'fa fa-house', NULL, '1', 2),
-(1026, 'fa fa-image', NULL, '1', 2),
-(1027, 'fa-solid fa-address-card', '', '1', 2),
-(1028, 'fa fa-inbox', '', '1', 2),
-(1029, 'fa fa-message', '', '1', 2),
-(1030, 'fa fa-newspaper', '', '1', 2),
-(1031, 'fa fa-phone', '', '1', 2),
-(1032, 'fa- fa-rectangle-list', '', '1', 2),
-(1033, 'fa fa-server', '', '1', 2),
-(1034, 'fa fa-user-group', '', '1', 2),
-(1035, 'fa fa-user-gear', '', '1', 2),
+-- Dominio 2: Iconos (se quito el duplicado 1015 y se corrigieron 1024 y 1032)
+(1001, 'fa fa-school',            NULL, '1', 2),
+(1002, 'fa fa-user-graduate',     NULL, '1', 2),
+(1003, 'fa fa-book-open',         NULL, '1', 2),
+(1004, 'fa fa-file',              NULL, '1', 2),
+(1005, 'fa fa-address-card',      NULL, '1', 2),
+(1006, 'fa fa-graduation-cap',    NULL, '1', 2),
+(1007, 'fa fa-cube',              NULL, '1', 2),
+(1008, 'fa fa-user',              NULL, '1', 2),
+(1009, 'fa fa-gear',              NULL, '1', 2),
+(1010, 'fa fa-coins',             NULL, '1', 2),
+(1011, 'fa fa-address-book',      NULL, '1', 2),
+(1012, 'fa fa-bars',              NULL, '1', 2),
+(1013, 'fa fa-bug',               NULL, '1', 2),
+(1014, 'fa fa-calendar',          NULL, '1', 2),
+(1016, 'fa fa-clipboard',         NULL, '1', 2),
+(1017, 'fa fa-clipboard-check',   NULL, '1', 2),
+(1018, 'fa fa-code',              NULL, '1', 2),
+(1019, 'fa fa-comment',           NULL, '1', 2),
+(1020, 'fa fa-computer',          NULL, '1', 2),
+(1021, 'fa fa-cookie',            NULL, '1', 2),
+(1022, 'fa fa-cubes',             NULL, '1', 2),
+(1023, 'fa fa-envelope',          NULL, '1', 2),
+(1024, 'fa fa-hard-drive',        NULL, '1', 2),
+(1025, 'fa fa-house',             NULL, '1', 2),
+(1026, 'fa fa-image',             NULL, '1', 2),
+(1027, 'fa-solid fa-address-card', '',  '1', 2),
+(1028, 'fa fa-inbox',             '',   '1', 2),
+(1029, 'fa fa-message',           '',   '1', 2),
+(1030, 'fa fa-newspaper',         '',   '1', 2),
+(1031, 'fa fa-phone',             '',   '1', 2),
+(1032, 'fa fa-rectangle-list',    '',   '1', 2),
+(1033, 'fa fa-server',            '',   '1', 2),
+(1034, 'fa fa-user-group',        '',   '1', 2),
+(1035, 'fa fa-user-gear',         '',   '1', 2);
 
--- ESTADOS DE PASEOS / SOLICITUDES
-(1036, 'Aceptado',  '', '1', 1),
-(1037, 'Rechazado', '', '1', 1);
-
+-- ---- 8.4 Razas (se copian desde valor, dominio 3) --------------------
 INSERT IGNORE INTO raza_mascota (idraz, nomraz, actraz)
 SELECT idval, codval, CASE WHEN estaval = '1' THEN 1 ELSE 0 END
 FROM valor
 WHERE iddom = 3;
 
-INSERT IGNORE INTO `perfil` (`idperf`, `nomperf`, `estper`) VALUES
+-- ---- 8.5 Perfiles ----------------------------------------------------
+INSERT IGNORE INTO perfil (idperf, nomperf, estper) VALUES
 (1, 'Paseador', NULL),
-(2, 'Cliente', NULL),
-(3, 'Admin', NULL);
+(2, 'Cliente',  NULL),
+(3, 'Admin',    NULL);
 
-INSERT INTO `usuario` (`docu`, `prinom`, `seconom`, `priapel`, `segapel`, `emailu`, `teleu`, `foto`, `passusu`, `claveu`, `exp_clave`, `estusr`, `ECMusr`, `idubi`) VALUES
-(1000000001, 'Demo', NULL, 'UrbanPaws', NULL, 'demo@urbanpaws.com', '3000000001', NULL, '$2y$10$W5ktaKUr0P7Gl7NVy1rYBu3quX7FxyZX71.ala.Tg7x0iAf1x/YTy', NULL, NULL, 1, 0, NULL);
-INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, ordpag, descpag) VALUES
-(1,  'Inicio',                        'Inicio',       '1', 'fa-solid fa-house',             'home.php?pg=1',  10,  'Vista vusucli.php (dashboard)'),
-(2,  'Administradores',               'Admin',        '1', 'fa-solid fa-user-shield',       'home.php?pg=2',  20,  'Vista vusuadmin.php (gestion de usuarios, roles y paginas)'),
-(3,  'Paseador',                      'Paseador',     '1', 'fa-solid fa-person-walking',    'home.php?pg=3',  30,  'Vista vusupas.php (dashboard paseador)'),
-(4,  'Mi perfil',                     'Mi perfil',    '1', 'fa-solid fa-id-card',           'home.php?pg=4',  40,  'Vista vusupef.php'),
-(5,  'Usuarios',                      'Usuarios',     '1', 'fa-solid fa-users',             'home.php?pg=5',  50,  'Vista vusulisusu.php (listado de usuarios)'),
-(6,  'Validacion de paseadores',      'Validacion',   '1', 'fa-solid fa-user-check',        'home.php?pg=6',  60,  'Vista vusuval.php (aprobar/rechazar paseadores)'),
-(7,  'Datos personales',              'Datos per.',   '1', 'fa-solid fa-address-card',      'home.php?pg=7',  70,  'Vista vusudatper.php'),
-(8,  'Ubicaciones',                   'Ubicaciones',  '1', 'fa-solid fa-location-dot',      'home.php?pg=8',  80,  'Vista vusuubi.php (CRUD ciudades)'),
-(9,  'Mascotas',                      'Mascotas',     '1', 'fa-solid fa-paw',               'home.php?pg=9',  90,  'Vista vmasmas.php'),
-(10, 'Duenos de mascotas',            'Duenos',       '0', 'fa-solid fa-users',             'home.php?pg=10', 100, 'Vista en preparacion'),
-(11, 'Rutas disponibles',             'Rutas',        '1', 'fa-solid fa-map-location-dot',  'home.php?pg=11', 110, 'Vista vserrutcl.php'),
-(12, 'Listado de rutas',              'List. rutas',  '1', 'fa-solid fa-list',              'home.php?pg=12', 120, 'Vista vserrutps.php'),
-(13, 'Agendar paseo',                 'Agendar',      '1', 'fa-solid fa-person-walking',    'home.php?pg=13', 130, 'Vista vserpas.php'),
-(14, 'Solicitudes de paseo',          'Solicitudes',  '1', 'fa-solid fa-list-check',        'home.php?pg=14', 140, 'Vista vserserps.php'),
-(15, 'Servicios',                     'Servicios',    '1', 'fa-solid fa-concierge-bell',    'home.php?pg=15', 150, 'Vista vsersercl.php'),
-(16, 'Reporte de servicios',          'Rep. serv.',   '0', 'fa-solid fa-chart-column',      'home.php?pg=16', 160, 'Vista en preparacion'),
-(17, 'Nueva factura',                 'Nueva fact.',  '1', 'fa-solid fa-file-circle-plus',  'home.php?pg=17', 170, 'Vista vfacfac.php'),
-(18, 'Detalle de factura',            'Detalle fact.','1', 'fa-solid fa-list',              'home.php?pg=18', 180, 'Vista vfatdatfac.php'),
-(19, 'Facturas',                      'Facturas',     '1', 'fa-solid fa-file-invoice',      'home.php?pg=19', 190, 'Vista vfaclisfac.php'),
-(20, 'Reporte de facturas',           'Rep. fact.',   '1', 'fa-solid fa-chart-column',      'home.php?pg=20', 200, 'Vista vfacrepfac.php'),
-(21, 'PQRSF',                         'PQRSF',        '0', 'fa-solid fa-message',           'home.php?pg=21', 210, 'Vista en preparacion'),
-(22, 'Solicitudes PQRSF',             'Solic. PQRSF', '0', 'fa-solid fa-inbox',             'home.php?pg=22', 220, 'Vista en preparacion'),
-(23, 'Paginas',                       'Paginas',      '1', 'fa-solid fa-window-maximize',   'home.php?pg=23', 230, 'Vista vcofpag.php (CRUD paginas)'),
-(24, 'Modulos',                       'Modulos',      '1', 'fa-solid fa-cubes',             'home.php?pg=24', 240, 'Vista vcofmod.php'),
-(25, 'Configuracion del sistema',     'Config.',      '1', 'fa-solid fa-gear',              'home.php?pg=25', 250, 'Vista vcofcof.php'),
-(26, 'Dominios',                      'Dominios',     '1', 'fa-solid fa-tags',              'home.php?pg=26', 260, 'Vista vcofdom.php'),
-(27, 'Valores',                       'Valores',      '1', 'fa-solid fa-list-ol',           'home.php?pg=27', 270, 'Vista vcofval.php');
+-- ---- 8.6 Modulos (grupos del menu) -----------------------------------
+INSERT IGNORE INTO modulo (idmod, nommod, icomod, estamod, ordmod) VALUES
+(1, 'Inicio',        'fa-solid fa-house',         '1', 10),
+(2, 'Usuarios',      'fa-solid fa-users',         '1', 20),
+(3, 'Mascotas',      'fa-solid fa-paw',           '1', 30),
+(4, 'Servicios',     'fa-solid fa-person-walking','1', 40),
+(5, 'Facturación',   'fa-solid fa-file-invoice',  '1', 50),
+(6, 'PQRSF',         'fa-solid fa-message',       '1', 60),
+(7, 'Configuración', 'fa-solid fa-gear',          '1', 70);
 
-UPDATE pagina SET mostpag = '1', descpag = 'Vista vserrutps.php' WHERE idpag = 12;
-UPDATE pagina SET mostpag = '1', descpag = 'Vista vsersercl.php' WHERE idpag = 15;
+-- ---- 8.7 Paginas (ya con su modulo en idmod) -------------------------
+--  idmod: 1 Inicio | 2 Usuarios | 3 Mascotas | 4 Servicios
+--         5 Facturacion | 6 PQRSF | 7 Configuracion
+INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, idmod, ordpag, descpag) VALUES
+-- Modulo 1: Inicio
+(1,  'Inicio',                    'Inicio',        '1', 'fa-solid fa-house',            'home.php?pg=1',  1, 10,  'Vista vusucli.php (dashboard)'),
+(3,  'Paseador',                  'Paseador',      '1', 'fa-solid fa-person-walking',   'home.php?pg=3',  1, 30,  'Vista vusupas.php (dashboard paseador)'),
+-- Modulo 2: Usuarios
+(2,  'Administradores',           'Admin',         '1', 'fa-solid fa-user-shield',      'home.php?pg=2',  2, 20,  'Vista vusuadmin.php (gestion de usuarios, roles y paginas)'),
+(4,  'Mi perfil',                 'Mi perfil',     '1', 'fa-solid fa-id-card',          'home.php?pg=4',  2, 40,  'Vista vusupef.php'),
+(5,  'Usuarios',                  'Usuarios',      '1', 'fa-solid fa-users',            'home.php?pg=5',  2, 50,  'Vista vusulisusu.php (listado de usuarios)'),
+(6,  'Validacion de paseadores',  'Validacion',    '1', 'fa-solid fa-user-check',       'home.php?pg=6',  2, 60,  'Vista vusuval.php (aprobar/rechazar paseadores)'),
+(7,  'Datos personales',          'Datos per.',    '1', 'fa-solid fa-address-card',     'home.php?pg=7',  2, 70,  'Vista vusudatper.php'),
+-- Modulo 3: Mascotas
+(9,  'Mascotas',                  'Mascotas',      '1', 'fa-solid fa-paw',              'home.php?pg=9',  3, 90,  'Vista vmasmas.php'),
+(10, 'Duenos de mascotas',        'Duenos',        '0', 'fa-solid fa-users',            'home.php?pg=10', 3, 100, 'Vista en preparacion'),
+-- Modulo 4: Servicios
+(11, 'Rutas disponibles',         'Rutas',         '1', 'fa-solid fa-map-location-dot', 'home.php?pg=11', 4, 110, 'Vista vserrutcl.php'),
+(12, 'Listado de rutas',          'List. rutas',   '1', 'fa-solid fa-list',             'home.php?pg=12', 4, 120, 'Vista vserrutps.php'),
+(13, 'Agendar paseo',             'Agendar',       '1', 'fa-solid fa-person-walking',   'home.php?pg=13', 4, 130, 'Vista vserpas.php'),
+(14, 'Solicitudes de paseo',      'Solicitudes',   '1', 'fa-solid fa-list-check',       'home.php?pg=14', 4, 140, 'Vista vserserps.php'),
+(15, 'Servicios',                 'Servicios',     '1', 'fa-solid fa-concierge-bell',   'home.php?pg=15', 4, 150, 'Vista vsersercl.php'),
+(16, 'Reporte de servicios',      'Rep. serv.',    '0', 'fa-solid fa-chart-column',     'home.php?pg=16', 4, 160, 'Vista en preparacion'),
+-- Modulo 5: Facturacion
+(17, 'Nueva factura',             'Nueva fact.',   '1', 'fa-solid fa-file-circle-plus', 'home.php?pg=17', 5, 170, 'Vista vfacfac.php'),
+(18, 'Detalle de factura',        'Detalle fact.', '1', 'fa-solid fa-list',             'home.php?pg=18', 5, 180, 'Vista vfatdatfac.php'),
+(19, 'Facturas',                  'Facturas',      '1', 'fa-solid fa-file-invoice',     'home.php?pg=19', 5, 190, 'Vista vfaclisfac.php'),
+(20, 'Reporte de facturas',       'Rep. fact.',    '1', 'fa-solid fa-chart-column',     'home.php?pg=20', 5, 200, 'Vista vfacrepfac.php'),
+-- Modulo 6: PQRSF
+(21, 'PQRSF',                     'PQRSF',         '0', 'fa-solid fa-message',          'home.php?pg=21', 6, 210, 'Vista en preparacion'),
+(22, 'Solicitudes PQRSF',         'Solic. PQRSF',  '0', 'fa-solid fa-inbox',            'home.php?pg=22', 6, 220, 'Vista en preparacion'),
+-- Modulo 7: Configuracion
+(8,  'Ubicaciones',               'Ubicaciones',   '1', 'fa-solid fa-location-dot',     'home.php?pg=8',  7, 80,  'Vista vusuubi.php (CRUD ciudades)'),
+(23, 'Paginas',                   'Paginas',       '1', 'fa-solid fa-window-maximize',  'home.php?pg=23', 7, 230, 'Vista vcofpag.php (CRUD paginas)'),
+(24, 'Modulos',                   'Modulos',       '1', 'fa-solid fa-cubes',            'home.php?pg=24', 7, 240, 'Vista vcofmod.php'),
+(25, 'Configuracion del sistema', 'Config.',       '1', 'fa-solid fa-gear',             'home.php?pg=25', 7, 250, 'Vista vcofcof.php'),
+(26, 'Dominios',                  'Dominios',      '1', 'fa-solid fa-tags',             'home.php?pg=26', 7, 260, 'Vista vcofdom.php'),
+(27, 'Valores',                   'Valores',       '1', 'fa-solid fa-list-ol',          'home.php?pg=27', 7, 270, 'Vista vcofval.php');
 
-INSERT INTO pagxper (idpag, idperf)
-SELECT p.idpag, 3
-FROM pagina p
-WHERE NOT EXISTS (
-    SELECT 1 FROM pagxper px WHERE px.idpag = p.idpag AND px.idperf = 3
-);
+-- ---- 8.8 Paginas visibles por perfil ---------------------------------
+-- Admin (3): todas
+INSERT IGNORE INTO pagxper (idpag, idperf)
+SELECT idpag, 3 FROM pagina;
 
-INSERT INTO pagxper (idpag, idperf)
-SELECT p.idpag, 2
-FROM pagina p
-WHERE p.idpag IN (1,4,7,9,11,13,14,15,17,18,19,20)
-  AND NOT EXISTS (
-    SELECT 1 FROM pagxper px WHERE px.idpag = p.idpag AND px.idperf = 2
-);
+-- Cliente (2)
+INSERT IGNORE INTO pagxper (idpag, idperf)
+SELECT idpag, 2 FROM pagina
+WHERE idpag IN (1,4,7,9,11,13,14,15,17,18,19,20);
 
-INSERT INTO pagxper (idpag, idperf)
-SELECT p.idpag, 1
-FROM pagina p
-WHERE p.idpag IN (1,3,4,7,11,12,13,14,15,17,19)
-  AND NOT EXISTS (
-    SELECT 1 FROM pagxper px WHERE px.idpag = p.idpag AND px.idperf = 1
-);
+-- Paseador (1)
+INSERT IGNORE INTO pagxper (idpag, idperf)
+SELECT idpag, 1 FROM pagina
+WHERE idpag IN (1,3,4,7,11,12,13,14,15,17,19);
 
-INSERT INTO userxper (iduser, idperf)
-SELECT u.iduser, 3
+-- ---- 8.9 Usuarios de prueba ------------------------------------------
+-- (el demo tenia el mismo telefono que el admin y teleu es UNIQUE:
+--  ahora el demo usa 3000000000)
+INSERT IGNORE INTO usuario
+    (docu, prinom, seconom, priapel, segapel, emailu, teleu, foto, passusu, claveu, exp_clave, estusr, ECMusr, idubi)
+VALUES
+(1000000001, 'Demo',    NULL, 'UrbanPaws', NULL, 'demo@urbanpaws.com',                '3000000000', NULL, '$2y$10$W5ktaKUr0P7Gl7NVy1rYBu3quX7FxyZX71.ala.Tg7x0iAf1x/YTy', NULL, NULL, 1, 0, NULL),
+(900000001,  'Admin',   '',   'UrbanPaws', '',   'admin.servicios@urbanpaws.local',    '3000000001', NULL, '$2y$10$Z1NIUJnakGLbbDhqEf3Yfuf0Syn1GPird70o/vxQLTlLg/S2Pd9.S', NULL, NULL, 1, 1, 9001),
+(900000002,  'Paseo',   '',   'Prueba',    '',   'paseador.servicios@urbanpaws.local', '3000000002', NULL, '$2y$10$PP8J2thbW065Xaw00yL4WOvrub81sgRQ6zYBzUk9wONJEV1RKTFLm', NULL, NULL, 1, 1, 9001),
+(900000003,  'Cliente', '',   'Prueba',    '',   'cliente.servicios@urbanpaws.local',  '3000000003', NULL, '$2y$10$GDZjzKx/z3d2TFnRlb/DSe4.WvOxIzyQVlK7WmduDC6L0ZUv5I8JC', NULL, NULL, 1, 1, 9001);
+
+-- Perfil de cada usuario de prueba (por documento, sin depender del iduser)
+INSERT IGNORE INTO userxper (iduser, idperf)
+SELECT u.iduser, x.idperf
 FROM usuario u
-WHERE u.iduser = 1
-  AND NOT EXISTS (
-    SELECT 1 FROM userxper ux WHERE ux.iduser = u.iduser AND ux.idperf = 3
-);
+INNER JOIN (
+    SELECT 1000000001 AS docu, 3 AS idperf
+    UNION ALL SELECT 900000001, 3
+    UNION ALL SELECT 900000002, 1
+    UNION ALL SELECT 900000003, 2
+) x ON x.docu = u.docu;
 
-INSERT INTO ubicacion (idubi, nomubi, depaubi)
-SELECT 9001, 'Chapinero', 'Bogota'
-WHERE NOT EXISTS (SELECT 1 FROM ubicacion WHERE idubi = 9001);
-
-INSERT INTO usuario (docu, prinom, seconom, priapel, segapel, emailu, teleu, foto, passusu, claveu, estusr, ECMusr, idubi)
-SELECT 900000001, 'Admin', '', 'UrbanPaws', '', 'admin.servicios@urbanpaws.local', '3000000001', NULL, '$2y$10$Z1NIUJnakGLbbDhqEf3Yfuf0Syn1GPird70o/vxQLTlLg/S2Pd9.S', NULL, 1, 1, 9001
-WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE docu = 900000001);
-
-INSERT INTO usuario (docu, prinom, seconom, priapel, segapel, emailu, teleu, foto, passusu, claveu, estusr, ECMusr, idubi)
-SELECT 900000002, 'Paseo', '', 'Prueba', '', 'paseador.servicios@urbanpaws.local', '3000000002', NULL, '$2y$10$PP8J2thbW065Xaw00yL4WOvrub81sgRQ6zYBzUk9wONJEV1RKTFLm', NULL, 1, 1, 9001
-WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE docu = 900000002);
-
-INSERT INTO usuario (docu, prinom, seconom, priapel, segapel, emailu, teleu, foto, passusu, claveu, estusr, ECMusr, idubi)
-SELECT 900000003, 'Cliente', '', 'Prueba', '', 'cliente.servicios@urbanpaws.local', '3000000003', NULL, '$2y$10$GDZjzKx/z3d2TFnRlb/DSe4.WvOxIzyQVlK7WmduDC6L0ZUv5I8JC', NULL, 1, 1, 9001
-WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE docu = 900000003);
-
-UPDATE usuario SET emailu = 'admin.servicios@urbanpaws.local', teleu = '3000000001', passusu = '$2y$10$Z1NIUJnakGLbbDhqEf3Yfuf0Syn1GPird70o/vxQLTlLg/S2Pd9.S', estusr = 1, ECMusr = 1, idubi = 9001 WHERE docu = 900000001;
-UPDATE usuario SET emailu = 'paseador.servicios@urbanpaws.local', teleu = '3000000002', passusu = '$2y$10$PP8J2thbW065Xaw00yL4WOvrub81sgRQ6zYBzUk9wONJEV1RKTFLm', estusr = 1, ECMusr = 1, idubi = 9001 WHERE docu = 900000002;
-UPDATE usuario SET emailu = 'cliente.servicios@urbanpaws.local', teleu = '3000000003', passusu = '$2y$10$GDZjzKx/z3d2TFnRlb/DSe4.WvOxIzyQVlK7WmduDC6L0ZUv5I8JC', estusr = 1, ECMusr = 1, idubi = 9001 WHERE docu = 900000003;
-
-INSERT INTO userxper (iduser, idperf)
-SELECT u.iduser, 3 FROM usuario u WHERE u.docu = 900000001
-  AND NOT EXISTS (SELECT 1 FROM userxper ux WHERE ux.iduser = u.iduser AND ux.idperf = 3);
-
-INSERT INTO userxper (iduser, idperf)
-SELECT u.iduser, 1 FROM usuario u WHERE u.docu = 900000002
-  AND NOT EXISTS (SELECT 1 FROM userxper ux WHERE ux.iduser = u.iduser AND ux.idperf = 1);
-
-INSERT INTO userxper (iduser, idperf)
-SELECT u.iduser, 2 FROM usuario u WHERE u.docu = 900000003
-  AND NOT EXISTS (SELECT 1 FROM userxper ux WHERE ux.iduser = u.iduser AND ux.idperf = 2);
-
+-- ---- 8.10 Mascota y ruta de prueba -----------------------------------
 INSERT INTO mascotas (nommasc, sexmasc, razamasc, idraz, descmasc, enfermasc, iduser)
 SELECT 'Luna', 'H', r.nomraz, r.idraz, 'Mascota de prueba para validar el modulo servicios', '', u.iduser
 FROM usuario u
