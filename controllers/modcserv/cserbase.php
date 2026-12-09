@@ -150,7 +150,36 @@ function servIsCliente($iduser)
 
 function servCanManageRoutes($iduser)
 {
-    return servIsAdmin($iduser) || servIsPaseador($iduser);
+    return servIsPaseador($iduser);
+}
+
+function servPaseoEstados()
+{
+    return ['Solicitado', 'Aceptado', 'Rechazado', 'Cancelado', 'Finalizado', 'Expirado'];
+}
+
+function servPaseoEstadoValido($estado)
+{
+    return in_array((string) $estado, servPaseoEstados(), true);
+}
+
+function servPaseoEstadoNormalizado($estado)
+{
+    $estado = (string) $estado;
+    return $estado === 'Terminado' ? 'Finalizado' : $estado;
+}
+
+function servRequireRoles($roles, $pgDestino = 11)
+{
+    $iduser = servRequireLogin();
+    foreach ((array) $roles as $rol) {
+        if (servHasRole($iduser, $rol)) {
+            return $iduser;
+        }
+    }
+
+    servFlash('danger', 'Tu usuario no tiene permisos para acceder a esta sección.');
+    servRedirect($pgDestino);
 }
 
 function servH($valor)
@@ -210,6 +239,8 @@ function servBadge($estado)
         'Rechazado' => 'danger',
         'Cancelado' => 'secondary',
         'Terminado' => 'primary',
+        'Finalizado' => 'primary',
+        'Expirado' => 'dark',
         'Pendiente' => 'warning text-dark',
         'Aplicada' => 'danger',
         'Pagada' => 'success',

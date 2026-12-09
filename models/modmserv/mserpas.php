@@ -5,7 +5,7 @@ require_once __DIR__ . '/../conexion.php';
 class mServPas
 {
     const MULTA_BASE = 50000;
-    const ESTADOS = ['Solicitado', 'Aceptado', 'Rechazado', 'Cancelado', 'Terminado'];
+    const ESTADOS = ['Solicitado', 'Aceptado', 'Rechazado', 'Cancelado', 'Finalizado', 'Expirado'];
     const ESTADOS_SANCION = ['Pendiente', 'Aplicada', 'Pagada', 'Anulada'];
 
     private $idpas;
