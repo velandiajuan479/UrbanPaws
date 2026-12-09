@@ -14,7 +14,7 @@
                     </div>
                     <?php if (str_contains($mensaje, 'correo electrónico') || str_contains($mensaje, 'Se ha enviado')): ?>
                         <div class="alert alert-info alert-dismissible fade show mt-3" role="alert">
-                            <strong>¡Correo enviado!</strong> Se ha enviado un mensaje de bienvenida a tu dirección de correo electrónico.
+                            <strong>¡Correo enviado!</strong>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     <?php endif; ?>
