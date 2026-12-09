@@ -23,21 +23,12 @@
     $mensaje = "";
     $tipo_mensaje = "";
 
-    // Validación temprana: si llega emailu por GET/sesión y la clave ya fue usada o venció
-    if ($emailu !== "" && $ope !== "reset_password" && filter_var($emailu, FILTER_VALIDATE_EMAIL)) {
-        try {
-            $mcextreccon->setEmailu($emailu);
-            $userTmp = $mcextreccon->getByEmail();
-            if (!$userTmp || empty($userTmp['claveu']) || empty($userTmp['exp_clave']) || strtotime($userTmp['exp_clave']) < time()) {
-                $mensaje = "La clave temporal ya fue usada o ha expirado. Solicita una nueva.";
-                $tipo_mensaje = "danger";
-            }
-        } catch (\Throwable $e) {
-            error_log('Error al validar clave temporal temprana.');
-        }
-    }
-
     if($ope === "reset_password"){
+        // Obtener datos del usuario y contraseña actual ANTES de validar
+        $mcextreccon->setEmailu($emailu);
+        $userActual = $mcextreccon->getByEmail();
+        $passActual = $userActual['passusu'] ?? '';
+
         if(!filter_var($emailu, FILTER_VALIDATE_EMAIL)){
             $mensaje = "El correo electrónico no es válido.";
             $tipo_mensaje = "danger";
@@ -49,6 +40,9 @@
             $tipo_mensaje = "danger";
         } elseif(strlen($nueva_pass) < 8){
             $mensaje = "La nueva contraseña debe tener al menos 8 caracteres.";
+            $tipo_mensaje = "danger";
+        } elseif($nueva_pass === $passActual){
+            $mensaje = "La nueva contraseña no puede ser igual a la actual. Por favor, use una contraseña diferente.";
             $tipo_mensaje = "danger";
         } else {
             try {
