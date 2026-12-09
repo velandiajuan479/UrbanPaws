@@ -60,7 +60,7 @@
                         $mensaje = "Registro exitoso. Ahora puedes iniciar sesión.";
                         $tipo_mensaje = "success";
                         
-                        // Enviar correo de bienvenida
+                        // Enviar correo de bienvenida (en segundo plano, sin mensaje en UI)
                         try {
                             $mail = new PHPMailer(true);
                             $mail->isSMTP();
@@ -82,11 +82,8 @@
                                 . '<p>Ya puedes iniciar sesión con tus credenciales.</p>';
                             $mail->AltBody = "Hola " . $nombre . ",\n\nTu cuenta ha sido registrada exitosamente en Urban Paws.\nYa puedes iniciar sesión con tus credenciales.";
                             $mail->send();
-                            
-                            $mensaje .= "<br><small>Se ha enviado un correo de bienvenida a tu correo electrónico.</small>";
                         } catch (\Throwable $e) {
                             error_log('Error sending registration email: ' . $e->getMessage());
-                            $mensaje .= "<br><small>No se pudo enviar el correo, pero tu registro fue exitoso.</small>";
                         }
                     } else {
                         $mensaje = $mcextregis->getError() ? $mcextregis->getError() : "Error al registrar. Intente nuevamente.";

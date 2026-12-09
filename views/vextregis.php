@@ -7,17 +7,11 @@
                     <p class="text-muted">Únete a la familia Urban Paws</p>
                 </div>
                 
-                <?php if(isset($mensaje) && $mensaje != ""): ?>
+<?php if(isset($mensaje) && $mensaje != ""): ?>
                     <div class="alert alert-<?php echo $tipo_mensaje; ?> alert-dismissible fade show" role="alert">
                         <?php echo $mensaje; ?>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
-                    <?php if (str_contains($mensaje, 'correo electrónico') || str_contains($mensaje, 'Se ha enviado')): ?>
-                        <div class="alert alert-info alert-dismissible fade show mt-3" role="alert">
-                            <strong>¡Correo enviado!</strong>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    <?php endif; ?>
                 <?php endif; ?>
 
                 <form id="formRegistro" method="POST" action="">
