@@ -78,9 +78,14 @@
                             
                             $nombre = htmlspecialchars($prinom, ENT_QUOTES, 'UTF-8');
                             $mail->Body = '<p>Hola ' . $nombre . ',</p>'
-                                . '<p>Tu cuenta ha sido registrada exitosamente en Urban Paws.</p>'
-                                . '<p>Ya puedes iniciar sesión con tus credenciales.</p>';
-                            $mail->AltBody = "Hola " . $nombre . ",\n\nTu cuenta ha sido registrada exitosamente en Urban Paws.\nYa puedes iniciar sesión con tus credenciales.";
+                                . '<p>¡Gracias por unirte a Urban Paws! 🎉</p>'
+                                . '<p>Tu cuenta ha sido registrada exitosamente. Ya puedes iniciar sesión y comenzar a explorar.</p>'
+                                . '<p>El equipo de Urban Paws</p>';
+                            $mail->AltBody = "Hola " . $nombre . ",\n\n"
+                                . "¡Gracias por unirte a Urban Paws!\n"
+                                . "Tu cuenta ha sido registrada exitosamente. Ya puedes iniciar sesión y comenzar a explorar.\n\n"
+                                . "Saludos cordiales,\n"
+                                . "El equipo de Urban Paws\n";
                             $mail->send();
                         } catch (\Throwable $e) {
                             error_log('Error sending registration email: ' . $e->getMessage());
