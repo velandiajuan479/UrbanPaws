@@ -18,5 +18,8 @@
     ?>
     <script>window.URBANPAWS_MAPS = <?= json_encode(['key' => $googleMapsKey], JSON_UNESCAPED_SLASHES) ?>;</script>
     <script src="js/serv-map.js"></script>
+    <?php if ((int) $pg === 12) { ?>
+        <script src="js/serv-route-editor.js"></script>
+    <?php } ?>
     <script async defer src="<?= htmlspecialchars($mapsUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
 <?php } ?>

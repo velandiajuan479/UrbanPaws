@@ -7,7 +7,8 @@ require_once __DIR__ . '/../../models/musuubi.php';
 $iduser = servRequireLogin();
 $esAdmin = servIsAdmin($iduser);
 $esPaseador = servIsPaseador($iduser);
-$puedeGestionar = $esAdmin || $esPaseador;
+$puedeVer = $esAdmin || $esPaseador;
+$puedeGestionar = $esPaseador;
 
 $mserrut = new mServRut();
 $musuubi = new mUsuUbi();
@@ -22,9 +23,14 @@ $csrfToken = servCsrfToken();
 $ope = isset($_REQUEST['ope']) ? $_REQUEST['ope'] : null;
 $idrut = isset($_REQUEST['idrut']) ? (int) $_REQUEST['idrut'] : 0;
 
-if (!$puedeGestionar) {
-    servFlash('danger', 'Tu usuario no tiene perfil Paseador ni Admin para gestionar rutas.');
+if (!$puedeVer) {
+    servFlash('danger', 'Tu usuario no tiene perfil Paseador ni Admin para ver rutas.');
     servRedirect(11);
+}
+
+if ($esAdmin && $ope !== null) {
+    servFlash('danger', 'El perfil Admin puede consultar las rutas, pero no modificarlas.');
+    servRedirect(12);
 }
 
 if ($puedeGestionar && $ope === 'save') {
@@ -41,18 +47,43 @@ if ($puedeGestionar && $ope === 'save') {
         $horaini = trim((string) ($_POST['horaini'] ?? ''));
         $horafin = trim((string) ($_POST['horafin'] ?? ''));
         $estarut = (int) ($_POST['estarut'] ?? 1);
+        $lat_ini = trim((string) ($_POST['lat_ini'] ?? ''));
+        $lng_ini = trim((string) ($_POST['lng_ini'] ?? ''));
+        $lat_fin = trim((string) ($_POST['lat_fin'] ?? ''));
+        $lng_fin = trim((string) ($_POST['lng_fin'] ?? ''));
+        $direccion_fin = trim((string) ($_POST['direccion_fin'] ?? ''));
+        $referencia_fin = trim((string) ($_POST['referencia_fin'] ?? ''));
+        $polylinerut = trim((string) ($_POST['polylinerut'] ?? ''));
+        $duracion_min = trim((string) ($_POST['duracion_min'] ?? ''));
 
         if ($nomrut === '') {
             $errores[] = 'El nombre de la ruta es obligatorio.';
         }
         if ($direccion_rut === '') {
-            $errores[] = 'La dirección escrita es obligatoria.';
+            $errores[] = 'La dirección del punto A es obligatoria.';
+        }
+        if ($direccion_fin === '') {
+            $errores[] = 'La dirección del punto B es obligatoria.';
         }
         if ($precioini === '' || !is_numeric($precioini) || (float) $precioini < 0) {
             $errores[] = 'El precio debe ser un número mayor o igual a cero.';
         }
-        if ($distrut !== '' && (!is_numeric($distrut) || (float) $distrut < 0)) {
-            $errores[] = 'La distancia debe ser un número mayor o igual a cero.';
+        if ($distrut === '' || !is_numeric($distrut) || (float) $distrut <= 0) {
+            $errores[] = 'Calcula la ruta A→B→A para obtener la distancia.';
+        }
+        if ($duracion_min === '' || !is_numeric($duracion_min) || (int) $duracion_min <= 0) {
+            $errores[] = 'Calcula la ruta A→B→A para obtener la duración.';
+        }
+        if (!is_numeric($lat_ini) || !is_numeric($lng_ini) || !is_numeric($lat_fin) || !is_numeric($lng_fin)
+            || (float) $lat_ini < -90 || (float) $lat_ini > 90
+            || (float) $lng_ini < -180 || (float) $lng_ini > 180
+            || (float) $lat_fin < -90 || (float) $lat_fin > 90
+            || (float) $lng_fin < -180 || (float) $lng_fin > 180) {
+            $errores[] = 'Marca los puntos A y B en el mapa.';
+        }
+        $polylineDecodificada = json_decode($polylinerut, true);
+        if ($polylinerut === '' || !is_array($polylineDecodificada) || count($polylineDecodificada) < 2) {
+            $errores[] = 'Calcula la ruta A→B→A antes de guardar.';
         }
         if (!servHoraValida($horaini) || !servHoraValida($horafin)) {
             $errores[] = 'Las horas deben tener formato HH:MM.';
@@ -92,6 +123,14 @@ if ($puedeGestionar && $ope === 'save') {
             $mserrut->setPrecioini($precioini);
             $mserrut->setDireccionRut($direccion_rut);
             $mserrut->setReferenciaRut($referencia_rut);
+            $mserrut->setLatIni($lat_ini);
+            $mserrut->setLngIni($lng_ini);
+            $mserrut->setLatFin($lat_fin);
+            $mserrut->setLngFin($lng_fin);
+            $mserrut->setDireccionFin($direccion_fin);
+            $mserrut->setReferenciaFin($referencia_fin);
+            $mserrut->setPolylinerut($polylinerut);
+            $mserrut->setDuracionMin((int) $duracion_min);
 
             $guardado = $idrut > 0 ? $mserrut->upd() : $mserrut->save();
 
@@ -139,7 +178,7 @@ if ($puedeGestionar && $ope === 'edi' && $idrut > 0) {
     }
 }
 
-if ($puedeGestionar) {
+if ($puedeVer) {
     if ($esAdmin) {
         $datAll = $mserrut->getAll();
     } else {
