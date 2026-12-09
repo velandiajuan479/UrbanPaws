@@ -1191,6 +1191,7 @@ WHERE p.idpag IN (1,3,4,7,11,12,13,14,15,17,19)
 
 DELETE FROM pagxper WHERE idpag = 11 AND idperf IN (1, 3);
 DELETE FROM pagxper WHERE idpag = 13 AND idperf IN (1, 3);
+DELETE FROM pagxper WHERE idpag = 14 AND idperf IN (2, 3);
 
 INSERT INTO userxper (iduser, idperf)
 SELECT u.iduser, 3
