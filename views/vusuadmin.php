@@ -16,6 +16,39 @@
     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($msgErr, ENT_QUOTES, 'UTF-8') ?></div>
 <?php } ?>
 
+<section class="mt-4" aria-labelledby="admin-accesos">
+    <h5 class="section-title" id="admin-accesos">
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+        Accesos rápidos
+    </h5>
+    <div class="dashboard-grid">
+        <?php if (up_puede_ver(7)) { ?>
+            <a href="home.php?pg=7&amp;iduser=<?= (int) ($_SESSION['iduser'] ?? 0) ?>" class="card dashboard-card">
+                <span class="tile-icon"><i class="fa-solid fa-address-card" aria-hidden="true"></i></span>
+                <h2>Mis datos</h2>
+                <p>Actualiza tu información de contacto y mantén tus datos al día.</p>
+                <span class="tile-action">Editar información <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        <?php } ?>
+        <?php if (up_puede_ver(2)) { ?>
+            <a href="home.php?pg=2" class="card dashboard-card">
+                <span class="tile-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+                <h2>Mi perfil</h2>
+                <p>Consulta y edita los datos de tu perfil de administrador.</p>
+                <span class="tile-action">Abrir perfil <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        <?php } ?>
+        <?php if (up_puede_ver(23)) { ?>
+            <a href="home.php?pg=23" class="card dashboard-card">
+                <span class="tile-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+                <h2>Administradores</h2>
+                <p>Gestiona los usuarios del sistema.</p>
+                <span class="tile-action">Ver administradores <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        <?php } ?>
+    </div>
+</section>
+
 <?php if (up_puede_ver(22)) { ?><a href="home.php?pg=22" class="btn btn-outline-primary mb-3">
     <i class="fa-solid fa-inbox" aria-hidden="true"></i> Abrir PQRFS
 </a><?php } ?>

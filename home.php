@@ -21,7 +21,7 @@ $pageTitles = [
     5 => 'Usuarios', 6 => 'Validación de paseadores', 7 => 'Datos personales',
     8 => 'Ubicaciones', 9 => 'Mascotas', 10 => 'Dueños de mascotas',
     11 => 'Rutas disponibles', 12 => 'Listado de rutas', 13 => 'Agendar paseo',
-    14 => 'Solicitudes de paseo', 15 => 'Mis servicios', 16 => 'Servicios y multas',
+    14 => 'Solicitudes de paseo', 15 => 'Mis servicios', 16 => 'Multas',
     17 => 'Nueva factura', 18 => 'Detalle de factura', 19 => 'Facturas',
     20 => 'Reporte de facturas', 21 => 'PQRSF', 22 => 'PQRFS',
     23 => 'Páginas', 24 => 'Módulos', 25 => 'Configuración del sistema',

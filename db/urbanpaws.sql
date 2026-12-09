@@ -1199,6 +1199,7 @@ DELETE FROM pagxper WHERE idpag = 13 AND idperf IN (1, 3);
 DELETE FROM pagxper WHERE idpag = 14 AND idperf IN (2, 3);
 DELETE FROM pagxper WHERE idpag = 15 AND idperf IN (1, 3);
 DELETE FROM pagxper WHERE idpag = 16 AND idperf IN (1, 2);
+DELETE FROM pagxper WHERE idpag = 12 AND idperf = 3;
 INSERT INTO pagxper (idpag, idperf)
 SELECT 15, 2 WHERE NOT EXISTS (SELECT 1 FROM pagxper WHERE idpag = 15 AND idperf = 2);
 INSERT INTO pagxper (idpag, idperf)
@@ -1215,6 +1216,10 @@ WHERE u.iduser = 1
 INSERT INTO ubicacion (idubi, nomubi, depaubi, latubi, lngubi)
 SELECT 9001, 'Chapinero', 'Bogota', 4.6486000, -74.0628000
 WHERE NOT EXISTS (SELECT 1 FROM ubicacion WHERE idubi = 9001);
+
+INSERT INTO ubicacion (idubi, nomubi, depaubi, latubi, lngubi)
+SELECT 9002, 'Chía', 'Cundinamarca', 4.8619, -74.0327
+WHERE NOT EXISTS (SELECT 1 FROM ubicacion WHERE idubi = 9002);
 
 UPDATE ubicacion SET latubi = 4.6486000, lngubi = -74.0628000 WHERE idubi = 9001 AND (latubi IS NULL OR lngubi IS NULL);
 
@@ -1253,13 +1258,17 @@ INNER JOIN raza_mascota r ON r.nomraz = 'Mestizo'
 WHERE u.docu = 900000003
   AND NOT EXISTS (SELECT 1 FROM mascotas m WHERE m.iduser = u.iduser AND m.nommasc = 'Luna');
 
+INSERT INTO ruta (nomrut,_destroy? Actually skip) Let's just write correct.
+
+We'll replace with:
+
 INSERT INTO ruta (nomrut, distrut, iduser, direccion_rut, referencia_rut, lat_ini, lng_ini,
                   lat_fin, lng_fin, direccion_fin, referencia_fin, polylinerut, duracion_min,
-                  idubi, estarut, horaini, horafin, precioini)
+                  idubi, estarut, horaini, horafin, precioini, servtipo)
 SELECT 'Ruta Chapinero', 3.50, u.iduser, 'Calle 85 # 12-34', 'Frente al parque',
-       4.6584000, -74.0593000, 4.6768000, -74.0506000,
-       'Parque de la 93', 'Portería', '[[4.6584,-74.0593],[4.6670,-74.0550],[4.6768,-74.0506],[4.6670,-74.0550],[4.6584,-74.0593]]', 25,
-       9001, 1, '08:00:00', '10:00:00', 25000
+   4.6584000, -74.0593000, 4.6768000, -74.0506000,
+   'Parque de la 93', 'Portería', '[[4.6584,-74.0593],[4.6670,-74.0550],[4.6768,-74.0506],[4.6670,-74.0550],[4.6584,-74.0593]]', 25,
+   9001, 1, '08:00:00', '10:00:00', 25000, 'Individual'
 FROM usuario u
 WHERE u.docu = 900000002
   AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.iduser = u.iduser AND r.nomrut = 'Ruta Chapinero');

@@ -82,7 +82,7 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                             <li><a class="dropdown-item" href="home.php?pg=14"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Solicitudes de paseo</a></li>
                         <?php } ?>
                         <?php if ($tieneAcceso(15)) { ?><li><a class="dropdown-item" href="home.php?pg=15"><i class="fa-solid fa-concierge-bell" aria-hidden="true"></i>Mis servicios</a></li><?php } ?>
-                        <?php if ($tieneAcceso(16)) { ?><li><a class="dropdown-item" href="home.php?pg=16"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Servicios y multas</a></li><?php } ?>
+                        <?php if ($tieneAcceso(16)) { ?><li><a class="dropdown-item" href="home.php?pg=16"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Multas</a></li><?php } ?>
                     </ul>
                 </li>
                 <?php } ?>
@@ -213,7 +213,7 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                             <a class="nav-link <?= $currentPg === 14 ? 'is-active' : '' ?>" href="home.php?pg=14"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Solicitudes de paseo</a>
                         <?php } ?>
                         <?php if ($tieneAcceso(15)) { ?><a class="nav-link <?= $currentPg === 15 ? 'is-active' : '' ?>" href="home.php?pg=15"><i class="fa-solid fa-concierge-bell" aria-hidden="true"></i>Mis servicios</a><?php } ?>
-                        <?php if ($tieneAcceso(16)) { ?><a class="nav-link <?= $currentPg === 16 ? 'is-active' : '' ?>" href="home.php?pg=16"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Servicios y multas</a><?php } ?>
+                        <?php if ($tieneAcceso(16)) { ?><a class="nav-link <?= $currentPg === 16 ? 'is-active' : '' ?>" href="home.php?pg=16"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Multas</a><?php } ?>
                         <?php if ($tieneAcceso(17)) { ?><a class="nav-link <?= $currentPg === 17 ? 'is-active' : '' ?>" href="home.php?pg=17"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>Nueva factura</a><?php } ?>
                         <?php if ($tieneAcceso(19)) { ?><a class="nav-link <?= $currentPg === 19 ? 'is-active' : '' ?>" href="home.php?pg=19"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i>Facturas</a><?php } ?>
                         <?php if ($tieneAcceso(18)) { ?><a class="nav-link <?= $currentPg === 18 ? 'is-active' : '' ?>" href="home.php?pg=18"><i class="fa-solid fa-list" aria-hidden="true"></i>Detalle de factura</a><?php } ?>
