@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/cserbase.php';
 require_once __DIR__ . '/../../models/modmserv/mserpas.php';
+require_once __DIR__ . '/../../models/modmserv/msernotif.php';
 
 $iduser = servRequireLogin();
 $esAdmin = servIsAdmin($iduser);
@@ -12,6 +13,7 @@ $datMul = [];
 $errorServicio = null;
 
 $mserpas = new mServPas();
+servExpirarSolicitudes();
 
 if ($ope === 'cancelar') {
     $idpas = isset($_POST['idpas']) ? (int) $_POST['idpas'] : 0;
@@ -40,6 +42,9 @@ if ($ope === 'cancelar') {
             $resultado = $mserpas->cancelar($idpas, $iduser, $motivo, $aplicarAdvertencia);
 
             if ($resultado !== false) {
+                $paseo['motivo_cancelacion'] = $motivo;
+                mServNotif::cancelacion($paseo, $iduser);
+
                 if ($resultado['sancion'] === 'Pendiente') {
                     servFlash('warning', 'Paseo cancelado. Se registró una multa automática pendiente de revisión por el administrador.');
                 } elseif ($resultado['tardia']) {

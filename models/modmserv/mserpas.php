@@ -5,6 +5,7 @@ require_once __DIR__ . '/../conexion.php';
 class mServPas
 {
     const MULTA_BASE = 50000;
+    const MINUTOS_EXPIRACION = 30;
     const ESTADOS = ['Solicitado', 'Aceptado', 'Rechazado', 'Cancelado', 'Finalizado', 'Expirado'];
     const ESTADOS_SANCION = ['Pendiente', 'Aplicada', 'Pagada', 'Anulada'];
 
@@ -17,6 +18,8 @@ class mServPas
     private $servtipo;
     private $inicio_programado;
     private $fin_programado;
+    private $fecha_solicitud;
+    private $fecha_expiracion;
     private $idpaseador;
     private $precio_pactado;
     private $direccion_pactada;
@@ -35,6 +38,8 @@ class mServPas
     public function getServtipo()            { return $this->servtipo; }
     public function getInicioProgramado()    { return $this->inicio_programado; }
     public function getFinProgramado()       { return $this->fin_programado; }
+    public function getFechaSolicitud()      { return $this->fecha_solicitud; }
+    public function getFechaExpiracion()     { return $this->fecha_expiracion; }
     public function getIdpaseador()          { return $this->idpaseador; }
     public function getPrecioPactado()       { return $this->precio_pactado; }
     public function getDireccionPactada()    { return $this->direccion_pactada; }
@@ -53,6 +58,8 @@ class mServPas
     public function setServtipo($servtipo)                   { $this->servtipo = $servtipo; }
     public function setInicioProgramado($inicio_programado)  { $this->inicio_programado = $inicio_programado; }
     public function setFinProgramado($fin_programado)        { $this->fin_programado = $fin_programado; }
+    public function setFechaSolicitud($fecha_solicitud)      { $this->fecha_solicitud = $fecha_solicitud; }
+    public function setFechaExpiracion($fecha_expiracion)    { $this->fecha_expiracion = $fecha_expiracion; }
     public function setIdpaseador($idpaseador)               { $this->idpaseador = $idpaseador; }
     public function setPrecioPactado($precio_pactado)        { $this->precio_pactado = $precio_pactado; }
     public function setDireccionPactada($direccion_pactada)  { $this->direccion_pactada = $direccion_pactada; }
@@ -66,6 +73,7 @@ class mServPas
     {
         return "SELECT p.idpas, p.estapas, p.servtipo, p.idmasc, p.idrut, p.iduser,
                        p.descserv, p.inicio_programado, p.fin_programado,
+                       p.fecha_solicitud, p.fecha_expiracion,
                        DATE_FORMAT(p.inicio_programado, '%Y-%m-%d %H:%i') AS inicio_fmt,
                        DATE_FORMAT(p.fin_programado, '%Y-%m-%d %H:%i') AS fin_fmt,
                        p.idpaseador, COALESCE(p.idpaseador, r.iduser) AS idpaseador_real,
@@ -77,8 +85,8 @@ class mServPas
                        TIME_FORMAT(r.horaini, '%H:%i') AS horaini_fmt,
                        TIME_FORMAT(r.horafin, '%H:%i') AS horafin_fmt,
                        m.nommasc,
-                       u.prinom, u.priapel,
-                       ps.prinom AS prinomps, ps.priapel AS priapelps
+                       u.prinom, u.priapel, u.emailu AS email_cliente,
+                       ps.prinom AS prinomps, ps.priapel AS priapelps, ps.emailu AS email_paseador
                 FROM paseo p
                 LEFT JOIN ruta r ON p.idrut = r.idrut
                 LEFT JOIN mascotas m ON p.idmasc = m.idmasc
@@ -229,12 +237,19 @@ class mServPas
     public function save()
     {
         try {
+            $fechaSolicitud = $this->getFechaSolicitud() ?: date('Y-m-d H:i:s');
+            $marcaSolicitud = strtotime($fechaSolicitud);
+            $fechaExpiracion = $this->getFechaExpiracion()
+                ?: date('Y-m-d H:i:s', ($marcaSolicitud ?: time()) + (self::MINUTOS_EXPIRACION * 60));
+
             $sql = "INSERT INTO paseo
                         (estapas, servtipo, inicio_programado, fin_programado,
+                         fecha_solicitud, fecha_expiracion,
                          idmasc, idrut, iduser, descserv, idpaseador,
                          precio_pactado, direccion_pactada, referencia_pactada)
                     VALUES
                         (:estapas, :servtipo, :inicio, :fin,
+                         :fecha_solicitud, :fecha_expiracion,
                          :idmasc, :idrut, :iduser, :descserv, :idpaseador,
                          :precio, :direccion, :referencia)";
 
@@ -245,6 +260,8 @@ class mServPas
             $result->bindValue(":servtipo", $this->getServtipo());
             $result->bindValue(":inicio", $this->getInicioProgramado());
             $result->bindValue(":fin", $this->getFinProgramado());
+            $result->bindValue(":fecha_solicitud", $fechaSolicitud);
+            $result->bindValue(":fecha_expiracion", $fechaExpiracion);
             $result->bindValue(":idmasc", (int) $this->getIdmasc(), PDO::PARAM_INT);
             $result->bindValue(":idrut", (int) $this->getIdrut(), PDO::PARAM_INT);
             $result->bindValue(":iduser", (int) $this->getIduser(), PDO::PARAM_INT);
@@ -277,6 +294,67 @@ class mServPas
         } catch (Exception $e) {
             error_log("Error al actualizar el estado del paseo: " . $e->getMessage());
             return false;
+        }
+    }
+
+    public function expirarVencidas()
+    {
+        $conexion = null;
+
+        try {
+            $conexion = (new Conexion())->get_conexion();
+            if (!$conexion->beginTransaction()) {
+                return [];
+            }
+
+            $sql = "SELECT idpas
+                    FROM paseo
+                    WHERE estapas = 'Solicitado'
+                      AND fecha_expiracion IS NOT NULL
+                      AND fecha_expiracion <= :ahora
+                    ORDER BY idpas
+                    FOR UPDATE";
+            $stmt = $conexion->prepare($sql);
+            if (!$stmt) {
+                $conexion->rollBack();
+                return [];
+            }
+            $stmt->bindValue(':ahora', date('Y-m-d H:i:s'));
+            if (!$stmt->execute()) {
+                $conexion->rollBack();
+                return [];
+            }
+
+            $ids = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+            if (!$ids) {
+                $conexion->commit();
+                return [];
+            }
+
+            $marcadores = implode(',', array_fill(0, count($ids), '?'));
+            $upd = $conexion->prepare("UPDATE paseo SET estapas = 'Expirado' WHERE idpas IN ($marcadores) AND estapas = 'Solicitado'");
+            if (!$upd) {
+                $conexion->rollBack();
+                return [];
+            }
+
+            foreach ($ids as $indice => $id) {
+                $upd->bindValue($indice + 1, (int) $id, PDO::PARAM_INT);
+            }
+
+            if (!$upd->execute()) {
+                $conexion->rollBack();
+                return [];
+            }
+
+            $conexion->commit();
+            return $ids;
+        } catch (\Throwable $e) {
+            if ($conexion instanceof PDO && $conexion->inTransaction()) {
+                $conexion->rollBack();
+            }
+            error_log("Error al expirar solicitudes de paseo: " . $e->getMessage());
+            return [];
         }
     }
 

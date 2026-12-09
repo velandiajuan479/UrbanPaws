@@ -3,6 +3,7 @@
 require_once __DIR__ . '/cserbase.php';
 require_once __DIR__ . '/../../models/modmserv/mserrut.php';
 require_once __DIR__ . '/../../models/modmserv/mserpas.php';
+require_once __DIR__ . '/../../models/modmserv/msernotif.php';
 require_once __DIR__ . '/../../models/mcofval.php';
 require_once __DIR__ . '/../../models/musupef.php';
 require_once __DIR__ . '/../../models/musuubi.php';
@@ -19,6 +20,7 @@ $ope = isset($_REQUEST['ope']) ? $_REQUEST['ope'] : null;
 
 $mserrut = new mServRut();
 $mserpas = new mServPas();
+servExpirarSolicitudes();
 $dtRut = null;
 $dtCli = null;
 $dtUbi = null;
@@ -146,6 +148,11 @@ if ($ope === 'save') {
             $idpas = $mserpas->save();
 
             if ($idpas) {
+                $mserpas->setIdpas((int) $idpas);
+                $paseoNuevo = $mserpas->getOne();
+                if ($paseoNuevo) {
+                    mServNotif::solicitud($paseoNuevo);
+                }
                 servFlash('success', 'Paseo solicitado correctamente. El paseador debe aceptarlo.');
                 servRedirect(15);
             }

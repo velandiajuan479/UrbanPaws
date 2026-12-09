@@ -153,6 +153,31 @@ function servCanManageRoutes($iduser)
     return servIsPaseador($iduser);
 }
 
+function servExpirarSolicitudes()
+{
+    static $ejecutado = false;
+    if ($ejecutado) {
+        return 0;
+    }
+    $ejecutado = true;
+
+    require_once __DIR__ . '/../../models/modmserv/mserpas.php';
+    require_once __DIR__ . '/../../models/modmserv/msernotif.php';
+
+    $modelo = new mServPas();
+    $ids = $modelo->expirarVencidas();
+
+    foreach ($ids as $idpas) {
+        $modelo->setIdpas((int) $idpas);
+        $paseo = $modelo->getOne();
+        if ($paseo) {
+            mServNotif::estado($paseo, 'Expirado');
+        }
+    }
+
+    return count($ids);
+}
+
 function servPaseoEstados()
 {
     return ['Solicitado', 'Aceptado', 'Rechazado', 'Cancelado', 'Finalizado', 'Expirado'];

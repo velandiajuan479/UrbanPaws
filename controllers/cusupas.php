@@ -58,9 +58,9 @@ if (!function_exists('pas_texto_estado')) {
             'PENDIENTE' => 'Pendiente',
             'ACEPTADO' => 'Aceptado',
             'APROBADO' => 'Aceptado',
-            'TERMINADO' => 'Terminado',
-            'FINALIZADO' => 'Terminado',
-            'COMPLETADO' => 'Terminado',
+            'TERMINADO' => 'Finalizado',
+            'FINALIZADO' => 'Finalizado',
+            'COMPLETADO' => 'Finalizado',
             'RECHAZADO' => 'Rechazado',
             'CANCELADO' => 'Cancelado',
         );

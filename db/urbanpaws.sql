@@ -947,6 +947,8 @@ CREATE TABLE IF NOT EXISTS paseo(
     servtipo VARCHAR(100) NOT NULL,
     inicio_programado DATETIME,
     fin_programado DATETIME NULL,
+    fecha_solicitud DATETIME NULL,
+    fecha_expiracion DATETIME NULL,
     idmasc BIGINT(30),
     idrut INT(6),
     iduser BIGINT(10),
@@ -960,6 +962,7 @@ CREATE TABLE IF NOT EXISTS paseo(
     cancelado_por BIGINT(10) NULL,
     cancelacion_tardia TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_paseo_paseador_fecha (idpaseador, inicio_programado, fin_programado),
+    KEY idx_paseo_estado_solicitud (estapas, fecha_solicitud),
     KEY idx_paseo_cliente_estado (iduser, estapas),
     FOREIGN KEY (idmasc) REFERENCES mascotas(idmasc),
     FOREIGN KEY (idrut) REFERENCES ruta(idrut),
@@ -1069,7 +1072,8 @@ INSERT IGNORE INTO `valor` (`idval`, `codval`, `paraval`, `estaval`, `iddom`) VA
 (2, 'Inactivo',   '', '1', 1),
 (3, 'Solicitado', '', '1', 1),
 (4, 'Cancelado', '', '1', 1),
-(5, 'Terminado', '', '1', 1),
+(1038, 'Finalizado', '', '1', 1),
+(1039, 'Expirado', '', '1', 1),
 
 -- Tamaño Masc
 (10, 'Pequeño', '', '1', 4),
@@ -1252,6 +1256,9 @@ SELECT 'Ruta Chapinero', 3.50, u.iduser, 'Calle 85 # 12-34', 'Frente al parque',
 FROM usuario u
 WHERE u.docu = 900000002
   AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.iduser = u.iduser AND r.nomrut = 'Ruta Chapinero');
+
+UPDATE paseo SET estapas = 'Finalizado' WHERE estapas = 'Terminado';
+DELETE FROM valor WHERE codval = 'Terminado';
 
 INSERT INTO `raza_mascota` (`idraz`, `nomraz`, `actraz`) VALUES
 (100, 'Affenpinscher', 1),

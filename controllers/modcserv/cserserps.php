@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/cserbase.php';
 require_once __DIR__ . '/../../models/modmserv/mserpas.php';
+require_once __DIR__ . '/../../models/modmserv/msernotif.php';
 
 $iduser = servRequireLogin();
 $esPaseador = servIsPaseador($iduser);
@@ -22,6 +23,7 @@ $errorSolicitud = null;
 $datAll = [];
 
 $mserpas = new mServPas();
+servExpirarSolicitudes();
 
 if (in_array($ope, ['aceptar', 'rechazar', 'finalizar'], true)) {
     if (!servIsPost() || !servCsrfValid()) {
@@ -56,6 +58,7 @@ if (in_array($ope, ['aceptar', 'rechazar', 'finalizar'], true)) {
             $mserpas->setEstapas($nuevoEstado);
 
             if ($mserpas->updEstado()) {
+                mServNotif::estado($paseo, $nuevoEstado);
                 servFlash('success', $ope === 'aceptar' ? 'Solicitud aceptada.' : ($ope === 'rechazar' ? 'Solicitud rechazada.' : 'Paseo finalizado.'));
                 servRedirect(14, ['vista' => $ope === 'aceptar' ? 'agenda' : 'historial']);
             }

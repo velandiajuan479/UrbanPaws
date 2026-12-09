@@ -132,6 +132,28 @@ Si el autocompletado devuelve `403 Permission denied`:
 - Confirma que el referente incluya el puerto real (`http://localhost:8080/UrbanPaws/*`).
 - Habilita **Geocoding API** para obtener la dirección al marcar A o B con clic en el mapa. Si falta, el punto se marca igual, pero solo se muestran coordenadas.
 
+### Correo y expiración de solicitudes
+
+Las notificaciones de Servicios usan PHPMailer y las variables SMTP de `.env`:
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=correo@ejemplo.com
+SMTP_PASS=clave_de_aplicacion
+SMTP_FROM=correo@ejemplo.com
+SMTP_FROM_NAME=UrbanPaws
+SMTP_ENCRYPTION=tls
+```
+
+Las solicitudes de paseo expiran 30 minutos después de crearse. La revisión se hace al abrir las páginas de servicios y también con el cron:
+
+```bash
+* * * * * /opt/lampp/bin/php /opt/lampp/htdocs/UrbanPaws/cron/procesar_expiraciones.php
+```
+
+Para pruebas locales sin enviar correos, define `SERV_MAIL_DISABLED=1`.
+
 ## Rutas de Navegación
 
 La aplicación utiliza parámetros GET para navegación:
