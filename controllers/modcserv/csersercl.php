@@ -5,11 +5,14 @@ require_once __DIR__ . '/../../models/modmserv/mserpas.php';
 require_once __DIR__ . '/../../models/modmserv/msernotif.php';
 
 $iduser = servRequireLogin();
-$esAdmin = servIsAdmin($iduser);
-$esPaseador = servIsPaseador($iduser);
+
+if (!servIsCliente($iduser)) {
+    servFlash('danger', 'El historial de servicios es para el perfil Cliente.');
+    servRedirect(servIsAdmin($iduser) ? 16 : 14);
+}
+
 $ope = isset($_REQUEST['ope']) ? $_REQUEST['ope'] : null;
 $datAll = [];
-$datMul = [];
 $errorServicio = null;
 
 $mserpas = new mServPas();
@@ -28,18 +31,17 @@ if ($ope === 'cancelar') {
 
         if (!$paseo) {
             $errorServicio = 'El paseo no existe.';
-        } elseif (!$esAdmin && (int) $paseo['iduser'] !== $iduser) {
+        } elseif ((int) $paseo['iduser'] !== $iduser) {
             $errorServicio = 'No tienes permiso para cancelar este paseo.';
         } elseif (!in_array($paseo['estapas'], ['Solicitado', 'Aceptado'], true)) {
             $errorServicio = 'Este paseo ya no se puede cancelar.';
         } else {
             $motivo = trim((string) ($_POST['motivo'] ?? ''));
             if ($motivo === '') {
-                $motivo = 'Cancelado por el usuario.';
+                $motivo = 'Cancelado por el cliente.';
             }
 
-            $aplicarAdvertencia = !$esAdmin && (int) $paseo['iduser'] === $iduser;
-            $resultado = $mserpas->cancelar($idpas, $iduser, $motivo, $aplicarAdvertencia);
+            $resultado = $mserpas->cancelar($idpas, $iduser, $motivo, true);
 
             if ($resultado !== false) {
                 $paseo['motivo_cancelacion'] = $motivo;
@@ -60,41 +62,7 @@ if ($ope === 'cancelar') {
     }
 }
 
-if ($ope === 'mul_save') {
-    if (!$esAdmin) {
-        servFlash('danger', 'No tienes permiso para administrar multas.');
-        servRedirect(15);
-    }
-
-    if (!servIsPost() || !servCsrfValid()) {
-        $errorServicio = 'No se pudo validar la multa. Recarga la página e inténtalo de nuevo.';
-    } else {
-        $iduserSancion = (int) ($_POST['iduser_sancion'] ?? 0);
-        $estado = isset($_POST['sancionusr']) ? trim((string) $_POST['sancionusr']) : '';
-        $multa = isset($_POST['multausr']) ? $_POST['multausr'] : 0;
-        $veto = isset($_POST['vetousr']) ? 1 : 0;
-
-        if ($iduserSancion <= 0) {
-            $errorServicio = 'El usuario indicado no es válido.';
-        } elseif ($mserpas->actualizarSancion($iduserSancion, $estado, $multa, $veto)) {
-            servFlash('success', 'Sanción actualizada correctamente.');
-            servRedirect(15, [], 'multas');
-        } else {
-            $errorServicio = 'No se pudo actualizar la sanción.';
-        }
-    }
-}
-
-if ($esAdmin) {
-    $datAll = $mserpas->getAll();
-    $datMul = $mserpas->getSanciones();
-} elseif ($esPaseador) {
-    $mserpas->setIduser($iduser);
-    $datAll = $mserpas->getByPaseador();
-} else {
-    $mserpas->setIduser($iduser);
-    $datAll = $mserpas->getByCliente();
-}
-
+$mserpas->setIduser($iduser);
+$datAll = $mserpas->getByCliente();
 $flash = servTakeFlash();
 ?>

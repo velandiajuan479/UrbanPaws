@@ -1,16 +1,9 @@
 <?php require_once __DIR__ . '/../../controllers/modcserv/csersercl.php'; ?>
 
-<?php
-$esVistaPaseador = $esPaseador && !$esAdmin;
-$colPersona = $esVistaPaseador ? 'Cliente' : 'Paseador';
-$tituloPagina = $esAdmin ? 'Servicios y multas' : ($esVistaPaseador ? 'Paseos asignados' : 'Mis servicios');
-$tituloTabla = $esAdmin ? 'Todos los servicios' : ($esVistaPaseador ? 'Paseos como paseador' : 'Historial de servicios');
-?>
-
 <section class="container mb-5">
     <section style="padding: 3rem 0 2rem;">
         <div class="section-title">
-            <i class="fa-solid fa-route fa-lg"></i><?= servH($tituloPagina) ?>
+            <i class="fa-solid fa-route fa-lg"></i>Mis servicios
         </div>
 
         <?= servRenderFlash($flash); ?>
@@ -20,7 +13,7 @@ $tituloTabla = $esAdmin ? 'Todos los servicios' : ($esVistaPaseador ? 'Paseos co
     </section>
 
     <section>
-        <span><?= servH($tituloTabla) ?></span>
+        <span>Historial de servicios</span>
         <div class="card col-12 p-3">
             <?php if (!empty($datAll)) { ?>
             <div class="table-responsive">
@@ -30,7 +23,7 @@ $tituloTabla = $esAdmin ? 'Todos los servicios' : ($esVistaPaseador ? 'Paseos co
                             <th>Ruta</th>
                             <th>Dirección</th>
                             <th>Mascota</th>
-                            <th><?= servH($colPersona) ?></th>
+                            <th>Paseador</th>
                             <th>Fecha y hora</th>
                             <th>Precio</th>
                             <th>Estado</th>
@@ -39,6 +32,7 @@ $tituloTabla = $esAdmin ? 'Todos los servicios' : ($esVistaPaseador ? 'Paseos co
                     </thead>
                     <tbody>
                         <?php foreach ($datAll as $dt) { ?>
+                        <?php $estado = servPaseoEstadoNormalizado($dt['estapas']); ?>
                         <tr>
                             <td>
                                 <strong><?= servH($dt['nomrut']) ?></strong>
@@ -56,13 +50,7 @@ $tituloTabla = $esAdmin ? 'Todos los servicios' : ($esVistaPaseador ? 'Paseos co
                                 <?php } ?>
                             </td>
                             <td><?= servH($dt['nommasc'] ?: '—') ?></td>
-                            <td>
-                                <?php if ($esVistaPaseador) { ?>
-                                    <?= servH(trim(($dt['prinom'] ?? '') . ' ' . ($dt['priapel'] ?? ''))) ?: '—' ?>
-                                <?php } else { ?>
-                                    <?= servH(trim(($dt['prinomps'] ?? '') . ' ' . ($dt['priapelps'] ?? ''))) ?: '—' ?>
-                                <?php } ?>
-                            </td>
+                            <td><?= servH(trim(($dt['prinomps'] ?? '') . ' ' . ($dt['priapelps'] ?? ''))) ?: '—' ?></td>
                             <td>
                                 <?= servH($dt['inicio_fmt'] ?: '—') ?>
                                 <?php if (!empty($dt['fin_fmt'])) { ?>
@@ -70,10 +58,9 @@ $tituloTabla = $esAdmin ? 'Todos los servicios' : ($esVistaPaseador ? 'Paseos co
                                 <?php } ?>
                             </td>
                             <td><?= servPrice($dt['precio']) ?></td>
-                            <td><?= servBadge($dt['estapas']) ?></td>
+                            <td><?= servBadge($estado) ?></td>
                             <td>
-                                <?php $puedeCancelar = $esAdmin || (int) $dt['iduser'] === $iduser; ?>
-                                <?php if ($puedeCancelar && in_array($dt['estapas'], ['Solicitado', 'Aceptado'], true)) { ?>
+                                <?php if (in_array($estado, ['Solicitado', 'Aceptado'], true)) { ?>
                                     <form action="home.php?pg=15&amp;ope=cancelar" method="POST" class="d-flex gap-1"
                                           onsubmit="return confirm('¿Cancelar este paseo?');">
                                         <?= servCsrfField() ?>
@@ -92,14 +79,8 @@ $tituloTabla = $esAdmin ? 'Todos los servicios' : ($esVistaPaseador ? 'Paseos co
                 </table>
             </div>
             <?php } else { ?>
-                <div class="alert alert-info mb-0">
-                    <?= $esVistaPaseador ? 'No tienes paseos asignados.' : 'No hay servicios registrados.' ?>
-                </div>
+                <div class="alert alert-info mb-0">No tienes servicios registrados.</div>
             <?php } ?>
         </div>
     </section>
-
-    <?php if ($esAdmin) { ?>
-        <?php include __DIR__ . '/vsermul.php'; ?>
-    <?php } ?>
 </section>

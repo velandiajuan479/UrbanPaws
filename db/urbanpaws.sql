@@ -1153,8 +1153,8 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, ordpa
 (12, 'Listado de rutas',              'List. rutas',  '1', 'fa-solid fa-list',              'home.php?pg=12', 120, 'Vista vserrutps.php'),
 (13, 'Agendar paseo',                 'Agendar',      '1', 'fa-solid fa-person-walking',    'home.php?pg=13', 130, 'Vista vserpas.php'),
 (14, 'Solicitudes de paseo',          'Solicitudes',  '1', 'fa-solid fa-list-check',        'home.php?pg=14', 140, 'Vista vserserps.php'),
-(15, 'Servicios',                     'Servicios',    '1', 'fa-solid fa-concierge-bell',    'home.php?pg=15', 150, 'Vista vsersercl.php'),
-(16, 'Reporte de servicios',          'Rep. serv.',   '0', 'fa-solid fa-chart-column',      'home.php?pg=16', 160, 'Vista en preparacion'),
+(15, 'Mis servicios',                 'Mis servicios','1', 'fa-solid fa-concierge-bell',    'home.php?pg=15', 150, 'Vista vsersercl.php'),
+(16, 'Servicios y multas',            'Serv. y multas','1', 'fa-solid fa-triangle-exclamation','home.php?pg=16', 160, 'Vista vsersercladm.php'),
 (17, 'Nueva factura',                 'Nueva fact.',  '1', 'fa-solid fa-file-circle-plus',  'home.php?pg=17', 170, 'Vista vfacfac.php'),
 (18, 'Detalle de factura',            'Detalle fact.','1', 'fa-solid fa-list',              'home.php?pg=18', 180, 'Vista vfatdatfac.php'),
 (19, 'Facturas',                      'Facturas',     '1', 'fa-solid fa-file-invoice',      'home.php?pg=19', 190, 'Vista vfaclisfac.php'),
@@ -1168,7 +1168,8 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, ordpa
 (27, 'Valores',                       'Valores',      '1', 'fa-solid fa-list-ol',           'home.php?pg=27', 270, 'Vista vcofval.php');
 
 UPDATE pagina SET mostpag = '1', descpag = 'Vista vserrutps.php' WHERE idpag = 12;
-UPDATE pagina SET mostpag = '1', descpag = 'Vista vsersercl.php' WHERE idpag = 15;
+UPDATE pagina SET mostpag = '1', titpag = 'Mis servicios', nompag = 'Mis servicios', descpag = 'Vista vsersercl.php' WHERE idpag = 15;
+UPDATE pagina SET mostpag = '1', titpag = 'Servicios y multas', nompag = 'Serv. y multas', icopag = 'fa-solid fa-triangle-exclamation', descpag = 'Vista vsersercladm.php' WHERE idpag = 16;
 
 INSERT INTO pagxper (idpag, idperf)
 SELECT p.idpag, 3
@@ -1196,6 +1197,12 @@ WHERE p.idpag IN (1,3,4,7,11,12,13,14,15,17,19)
 DELETE FROM pagxper WHERE idpag = 11 AND idperf IN (1, 3);
 DELETE FROM pagxper WHERE idpag = 13 AND idperf IN (1, 3);
 DELETE FROM pagxper WHERE idpag = 14 AND idperf IN (2, 3);
+DELETE FROM pagxper WHERE idpag = 15 AND idperf IN (1, 3);
+DELETE FROM pagxper WHERE idpag = 16 AND idperf IN (1, 2);
+INSERT INTO pagxper (idpag, idperf)
+SELECT 15, 2 WHERE NOT EXISTS (SELECT 1 FROM pagxper WHERE idpag = 15 AND idperf = 2);
+INSERT INTO pagxper (idpag, idperf)
+SELECT 16, 3 WHERE NOT EXISTS (SELECT 1 FROM pagxper WHERE idpag = 16 AND idperf = 3);
 
 INSERT INTO userxper (iduser, idperf)
 SELECT u.iduser, 3
