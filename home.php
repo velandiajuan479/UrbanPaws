@@ -15,6 +15,7 @@ $seccionConfig = isset($_GET['seccion']) && $_GET['seccion'] === 'razas';
 $currentPg = $pg;
 require_once __DIR__ . '/models/conexion.php';
 require_once __DIR__ . '/models/musuperm.php';
+require_once __DIR__ . '/models/env.php';
 $pageTitles = [
     1 => 'Inicio', 2 => 'Administradores', 3 => 'Paseador', 4 => 'Mi perfil',
     5 => 'Usuarios', 6 => 'Validación de paseadores', 7 => 'Datos personales',
@@ -51,6 +52,8 @@ if ($pg === 25 && $seccionConfig) {
     $viewArchivo = __DIR__ . '/views/vcofraz.php';
 }
 $viewValida = $viewArchivo !== NULL && is_file($viewArchivo);
+$needsMap = $paginaPermitida && $viewValida && in_array($pg, [11, 12, 13], true);
+$googleMapsKey = $needsMap ? trim((string) up_env('GOOGLE_MAPS_API_KEY', '')) : '';
 ?>
 <!DOCTYPE html>
 <html lang="es">

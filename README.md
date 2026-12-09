@@ -88,6 +88,50 @@ Edita los archivos de configuración en la carpeta `models/`:
 - `conexion.php`: Parámetros de conexión a la base de datos
 - `config.php`: Configuraciones generales de la aplicación
 
+### Variables de entorno
+
+Copia `.env.example` como `.env` y completa los valores. El archivo `.env` no se versiona.
+
+```bash
+cp .env.example .env
+```
+
+### Google Maps
+
+El módulo Servicios usa Google Maps para crear rutas con trayecto A→B→A.
+
+1. Entra a [Google Cloud Console](https://console.cloud.google.com/) y crea un proyecto.
+2. Activa la facturación del proyecto. Sin facturación, Maps puede cargar parcialmente, pero **Places API (New), Routes API y Geocoding API responden 403** con “You must enable Billing” o “Permission denied on the service”.
+3. En **APIs y servicios → Biblioteca**, habilita:
+   - Maps JavaScript API
+   - Places API (New)
+   - Routes API
+   - Geocoding API
+4. En **Credenciales**, crea una clave de API.
+5. Restringe la clave:
+   - **Referentes HTTP:** `http://localhost/UrbanPaws/*`, `http://localhost:8080/UrbanPaws/*`, `http://127.0.0.1/UrbanPaws/*`, `http://127.0.0.1:8080/UrbanPaws/*` y el dominio de producción.
+   - **Restricciones de API:** Maps JavaScript API, Places API (New), Routes API y Geocoding API.
+
+En este equipo XAMPP escucha en el puerto `8080`; el puerto `80` está ocupado por otro servicio. Si tu instalación usa otro puerto, ajusta los referentes de la clave.
+6. Configura una alerta de presupuesto.
+7. Guarda la clave en `.env`:
+
+```env
+GOOGLE_MAPS_API_KEY=tu_clave
+```
+
+Se usan **Places API (New)** y **Routes API** porque las versiones Legacy ya no se pueden habilitar en proyectos nuevos. **Geocoding API** se usa para obtener la dirección cuando el usuario marca A o B con clic en el mapa. Para los marcadores se usa `DEMO_MAP_ID`; en producción se puede reemplazar por un Map ID propio.
+
+La clave de Maps se usa en el navegador. No la subas al repositorio y mantenla restringida por referente y por APIs.
+
+Si el autocompletado devuelve `403 Permission denied`:
+- Activa la **facturación** del proyecto. Es la causa del mensaje “You must enable Billing”.
+- Si **Geocoding funciona pero Places y Routes fallan**, la facturación y los referentes están bien: falta habilitar/autorizar **Places API (New)** y **Routes API**.
+- Confirma que **Places API (New)** esté habilitada y marcada en **Restricciones de API** de la clave. No sirve la “Places API” Legacy.
+- Confirma que **Routes API** esté habilitada y marcada en **Restricciones de API**. No sirve “Directions API” Legacy.
+- Confirma que el referente incluya el puerto real (`http://localhost:8080/UrbanPaws/*`).
+- Habilita **Geocoding API** para obtener la dirección al marcar A o B con clic en el mapa. Si falta, el punto se marca igual, pero solo se muestran coordenadas.
+
 ## Rutas de Navegación
 
 La aplicación utiliza parámetros GET para navegación:

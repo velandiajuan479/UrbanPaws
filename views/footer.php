@@ -11,3 +11,12 @@
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<?php if (!empty($needsMap) && !empty($googleMapsKey)) { ?>
+    <?php
+    $mapsUrl = 'https://maps.googleapis.com/maps/api/js?key=' . rawurlencode($googleMapsKey)
+        . '&libraries=places,routes&loading=async&callback=upInitServMap';
+    ?>
+    <script>window.URBANPAWS_MAPS = <?= json_encode(['key' => $googleMapsKey], JSON_UNESCAPED_SLASHES) ?>;</script>
+    <script src="js/serv-map.js"></script>
+    <script async defer src="<?= htmlspecialchars($mapsUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
+<?php } ?>
