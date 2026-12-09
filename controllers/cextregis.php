@@ -1,5 +1,9 @@
 <?php
     require_once(__DIR__ . "/../models/mextregis.php");
+    require_once __DIR__ . '/../vendor/autoload.php';
+    use PHPMailer\PHPMailer\PHPMailer;
+    use PHPMailer\PHPMailer\Exception;
+    use PHPMailer\PHPMailer\SMTP;
 
     $prinom   = isset($_POST["prinom"]) ? $_POST["prinom"] : "NULL";
     $seconom  = isset($_POST["seconom"]) ? $_POST["seconom"] : "";
@@ -55,6 +59,37 @@
                     if($mcextregis->save()){
                         $mensaje = "Registro exitoso. Ahora puedes iniciar sesión.";
                         $tipo_mensaje = "success";
+                        
+                        // Enviar correo de bienvenida (en segundo plano, sin mensaje en UI)
+                        try {
+                            $mail = new PHPMailer(true);
+                            $mail->isSMTP();
+                            $mail->CharSet = 'UTF-8';
+                            $mail->Host = 'smtp.gmail.com';
+                            $mail->SMTPAuth = true;
+                            $mail->Username = 'preubasbedano@gmail.com';
+                            $mail->Password = 'hwhwlbtigtryuwin';
+                            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                            $mail->Port = 587;
+                            $mail->setFrom('preubasbedano@gmail.com', 'UrbanPaws');
+                            $mail->addAddress($emailu);
+                            $mail->isHTML(true);
+                            $mail->Subject = 'Bienvenido a Urban Paws';
+                            
+                            $nombre = htmlspecialchars($prinom, ENT_QUOTES, 'UTF-8');
+                            $mail->Body = '<p>Hola ' . $nombre . ',</p>'
+                                . '<p>¡Gracias por unirte a Urban Paws! 🎉</p>'
+                                . '<p>Tu cuenta ha sido registrada exitosamente. Ya puedes iniciar sesión y comenzar a explorar.</p>'
+                                . '<p>El equipo de Urban Paws</p>';
+                            $mail->AltBody = "Hola " . $nombre . ",\n\n"
+                                . "¡Gracias por unirte a Urban Paws!\n"
+                                . "Tu cuenta ha sido registrada exitosamente. Ya puedes iniciar sesión y comenzar a explorar.\n\n"
+                                . "Saludos cordiales,\n"
+                                . "El equipo de Urban Paws\n";
+                            $mail->send();
+                        } catch (\Throwable $e) {
+                            error_log('Error sending registration email: ' . $e->getMessage());
+                        }
                     } else {
                         $mensaje = $mcextregis->getError() ? $mcextregis->getError() : "Error al registrar. Intente nuevamente.";
                         $tipo_mensaje = "danger";
