@@ -27,3 +27,5 @@
 .route-editor-status { color: var(--text-muted); font-size: .85rem; }
 .route-editor-map { width: 100%; height: 360px; border-radius: 12px; background: var(--bg-soft-blue); }
 @media (max-width: 767.98px) { .route-editor-map { height: 300px; } }
+.route-client-map { width: 100%; height: 420px; border-radius: 12px; background: var(--bg-soft-blue); }
+@media (max-width: 767.98px) { .route-client-map { height: 320px; } }

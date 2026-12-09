@@ -809,7 +809,9 @@ USE UrbanPaws;
 CREATE TABLE IF NOT EXISTS ubicacion(
     idubi BIGINT(10) PRIMARY KEY AUTO_INCREMENT,
     nomubi VARCHAR(35),
-    depaubi VARCHAR(20)
+    depaubi VARCHAR(20),
+    latubi DECIMAL(10,7) NULL,
+    lngubi DECIMAL(10,7) NULL
 );
 
 CREATE TABLE IF NOT EXISTS dominio(
@@ -1187,6 +1189,8 @@ WHERE p.idpag IN (1,3,4,7,11,12,13,14,15,17,19)
     SELECT 1 FROM pagxper px WHERE px.idpag = p.idpag AND px.idperf = 1
 );
 
+DELETE FROM pagxper WHERE idpag = 11 AND idperf IN (1, 3);
+
 INSERT INTO userxper (iduser, idperf)
 SELECT u.iduser, 3
 FROM usuario u
@@ -1195,9 +1199,11 @@ WHERE u.iduser = 1
     SELECT 1 FROM userxper ux WHERE ux.iduser = u.iduser AND ux.idperf = 3
 );
 
-INSERT INTO ubicacion (idubi, nomubi, depaubi)
-SELECT 9001, 'Chapinero', 'Bogota'
+INSERT INTO ubicacion (idubi, nomubi, depaubi, latubi, lngubi)
+SELECT 9001, 'Chapinero', 'Bogota', 4.6486000, -74.0628000
 WHERE NOT EXISTS (SELECT 1 FROM ubicacion WHERE idubi = 9001);
+
+UPDATE ubicacion SET latubi = 4.6486000, lngubi = -74.0628000 WHERE idubi = 9001 AND (latubi IS NULL OR lngubi IS NULL);
 
 INSERT INTO usuario (docu, prinom, seconom, priapel, segapel, emailu, teleu, foto, passusu, claveu, estusr, ECMusr, idubi)
 SELECT 900000001, 'Admin', '', 'UrbanPaws', '', 'admin.servicios@urbanpaws.local', '3000000001', NULL, '$2y$10$Z1NIUJnakGLbbDhqEf3Yfuf0Syn1GPird70o/vxQLTlLg/S2Pd9.S', NULL, 1, 1, 9001

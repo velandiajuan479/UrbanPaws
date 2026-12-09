@@ -1,11 +1,5 @@
 <?php require_once __DIR__ . '/../../controllers/modcserv/cserrutcl.php'; ?>
 
-<?php
-$mapTitulo = 'Ubicación de la ruta';
-$mapDireccion = !empty($datAll) ? ($datAll[0]['direccion_rut'] ?? '') : '';
-$mapReferencia = !empty($datAll) ? ($datAll[0]['referencia_rut'] ?? '') : '';
-?>
-
 <section class="container mb-5">
     <section style="padding: 3rem 0 2rem;">
         <div class="section-title">
@@ -15,13 +9,23 @@ $mapReferencia = !empty($datAll) ? ($datAll[0]['referencia_rut'] ?? '') : '';
         <?= servRenderFlash($flash); ?>
 
         <div class="card p-3">
-            <h1 class="h4">Información del cliente</h1>
+            <h1 class="h4">Rutas cerca de ti</h1>
             <p class="mb-0">
-                Estas son las rutas activas
-                <?php if (!empty($dtCli['nomubi'])) { ?>
-                    para tu ubicación: <strong><?= servH($dtCli['nomubi']) ?></strong>.
+                <?php if ($modoUbicacion === 'cercanas') { ?>
+                    Mostrando rutas activas a menos de <strong><?= (int) $radioKm ?> km</strong>
+                    <?php if (!empty($dtUbi['nomubi'])) { ?>
+                        de <strong><?= servH($dtUbi['nomubi']) ?></strong>
+                    <?php } ?>.
+                <?php } elseif ($modoUbicacion === 'zona') { ?>
+                    Mostrando rutas activas de tu zona
+                    <?php if (!empty($dtUbi['nomubi'])) { ?>
+                        <strong><?= servH($dtUbi['nomubi']) ?></strong>
+                    <?php } ?>.
+                    Configura las coordenadas de tu zona para filtrar por cercanía.
+                <?php } elseif ($modoUbicacion === 'todas') { ?>
+                    No tienes una zona configurada. Mostrando todas las rutas activas.
                 <?php } else { ?>
-                    disponibles para agendar.
+                    Mostrando todas las rutas activas disponibles.
                 <?php } ?>
                 Elige una y pulsa <strong>Agendar paseo</strong>.
             </p>
@@ -30,8 +34,24 @@ $mapReferencia = !empty($datAll) ? ($datAll[0]['referencia_rut'] ?? '') : '';
 
     <section class="form-grid">
         <section>
-            <span>Mapa de la ruta</span>
-            <?php include __DIR__ . '/vserpmap.php'; ?>
+            <span>Mapa de rutas cercanas</span>
+            <div class="card p-3">
+                <?php if (!empty($mapRutas)) { ?>
+                    <div class="route-client-map"
+                         data-serv-map
+                         data-routes-map
+                         data-map-id="DEMO_MAP_ID"
+                         data-lat="<?= servH($latMap) ?>"
+                         data-lng="<?= servH($lngMap) ?>"
+                         data-zoom="12"
+                         data-cliente-lat="<?= $latCli !== null ? servH($latCli) : '' ?>"
+                         data-cliente-lng="<?= $lngCli !== null ? servH($lngCli) : '' ?>"
+                         data-cliente-nombre="<?= servH($dtUbi['nomubi'] ?? 'Tu ubicación') ?>"
+                         data-routes="<?= servH(json_encode($mapRutas, JSON_UNESCAPED_SLASHES)) ?>"></div>
+                <?php } else { ?>
+                    <div class="alert alert-info mb-0">No hay rutas activas cercanas para mostrar en el mapa.</div>
+                <?php } ?>
+            </div>
         </section>
 
         <section>
@@ -44,7 +64,8 @@ $mapReferencia = !empty($datAll) ? ($datAll[0]['referencia_rut'] ?? '') : '';
                             <tr>
                                 <th>Ruta</th>
                                 <th>Paseador</th>
-                                <th>Dirección</th>
+                                <th>Recorrido</th>
+                                <th>Distancia</th>
                                 <th>Horario</th>
                                 <th>Precio</th>
                                 <th>Agendar</th>
@@ -66,10 +87,25 @@ $mapReferencia = !empty($datAll) ? ($datAll[0]['referencia_rut'] ?? '') : '';
                                     <?= servH(trim(($dt['prinom'] ?? '') . ' ' . ($dt['priapel'] ?? ''))) ?>
                                 </td>
                                 <td>
-                                    <?= servH($dt['direccion_rut'] ?: 'Sin dirección') ?>
-                                    <?php if (!empty($dt['referencia_rut'])) { ?>
-                                        <div class="small text-muted"><?= servH($dt['referencia_rut']) ?></div>
+                                    <div><strong>A:</strong> <?= servH($dt['direccion_rut'] ?: 'Sin dirección') ?></div>
+                                    <div><strong>B:</strong> <?= servH($dt['direccion_fin'] ?: 'Sin dirección') ?></div>
+                                    <?php if (!empty($dt['referencia_rut']) || !empty($dt['referencia_fin'])) { ?>
+                                        <div class="small text-muted">
+                                            <?= servH($dt['referencia_rut'] ?: '') ?>
+                                            <?= !empty($dt['referencia_rut']) && !empty($dt['referencia_fin']) ? ' · ' : '' ?>
+                                            <?= servH($dt['referencia_fin'] ?: '') ?>
+                                        </div>
                                     <?php } ?>
+                                </td>
+                                <td>
+                                    <?php if (isset($dt['distancia_cliente_km'])) { ?>
+                                        <?= servH(number_format((float) $dt['distancia_cliente_km'], 1, ',', '.')) ?> km
+                                    <?php } else { ?>
+                                        <span class="text-muted">—</span>
+                                    <?php } ?>
+                                    <div class="small text-muted">
+                                        <?= $dt['distrut'] !== null ? servH(number_format((float) $dt['distrut'], 2, ',', '.')) . ' km de ruta' : 'Sin distancia' ?>
+                                    </div>
                                 </td>
                                 <td><?= servH($dt['horaini_fmt']) ?> - <?= servH($dt['horafin_fmt']) ?></td>
                                 <td><?= servPrice($dt['precioini']) ?></td>
