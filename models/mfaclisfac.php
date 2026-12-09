@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/conexion.php';
+
 class mfaclisfac
 {
     private $idfac;
@@ -104,12 +106,11 @@ class mfaclisfac
                         f.iddetfac,
                         u.docu,
                         CONCAT(u.prinom, ' ', u.priapel) AS cliente,
-                        CONCAT(
-                            CASE
-                                WHEN f.estafac = 1 THEN 'Pagada'
-                                ELSE 'Pendiente'
-                            END
-                        ) AS estado
+                        CASE
+                            WHEN f.estafac = 1 THEN 'Pagada'
+                            WHEN f.fechfac < DATE_SUB(CURDATE(), INTERVAL 30 DAY) THEN 'Vencida'
+                            ELSE 'Pendiente'
+                        END AS estado
                     FROM factura f
                     INNER JOIN usuario u ON f.iduser = u.iduser
                     ORDER BY f.idfac DESC";
@@ -142,6 +143,7 @@ class mfaclisfac
                         CONCAT(u.prinom, ' ', u.priapel) AS cliente,
                         CASE
                             WHEN f.estafac = 1 THEN 'Pagada'
+                            WHEN f.fechfac < DATE_SUB(CURDATE(), INTERVAL 30 DAY) THEN 'Vencida'
                             ELSE 'Pendiente'
                         END AS estado
                     FROM factura f
@@ -161,13 +163,14 @@ class mfaclisfac
             }
 
             if ($this->estado !== null && $this->estado !== '') {
-                if (strtolower($this->estado) === 'pagada') {
+                $estado = strtolower($this->estado);
+
+                if ($estado === 'pagada') {
                     $sql .= " AND f.estafac = 1";
-                } elseif (
-                    strtolower($this->estado) === 'pendiente' ||
-                    strtolower($this->estado) === 'vencida'
-                ) {
-                    $sql .= " AND f.estafac = 0";
+                } elseif ($estado === 'pendiente') {
+                    $sql .= " AND f.estafac = 0 AND f.fechfac >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
+                } elseif ($estado === 'vencida') {
+                    $sql .= " AND f.estafac = 0 AND f.fechfac < DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
                 }
             }
 

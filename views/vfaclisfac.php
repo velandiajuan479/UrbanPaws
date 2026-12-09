@@ -1,3 +1,13 @@
+<?php require_once("controllers/cfaclisfac.php"); ?>
+<?php $h = function ($valor) { return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8'); }; ?>
+<?php $money = function ($valor) { return '$ ' . number_format((float) $valor, 0, ',', '.'); }; ?>
+<?php $fecha = function ($valor) { return $valor ? date('d/m/Y', strtotime((string) $valor)) : '—'; }; ?>
+<?php
+$valor = function ($clave) {
+    return isset($_GET[$clave]) ? htmlspecialchars((string) $_GET[$clave], ENT_QUOTES, 'UTF-8') : '';
+};
+?>
+
 <section class="container billing-page" style="padding: 2.5rem 1.5rem;">
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
@@ -19,14 +29,13 @@
 
     </div>
 
-    <div class="alert alert-info demo-notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Los registros y filtros que aparecen aquí son datos de demostración.</div>
+    <?php if ($errorFactura) { ?>
+        <div class="alert alert-danger" role="alert"><?= $h($errorFactura) ?></div>
+    <?php } ?>
 
     <section class="card" style="margin-bottom: 1.5rem;">
-
         <h2 class="section-title">
-            <span class="icon-circle">
-                <i class="fa-solid fa-filter" aria-hidden="true"></i>
-            </span>
+            <span class="icon-circle"><i class="fa-solid fa-filter" aria-hidden="true"></i></span>
             Filtros de búsqueda
         </h2>
 
@@ -34,242 +43,111 @@
             <input type="hidden" name="pg" value="19">
 
             <div class="form-grid">
-
                 <div>
-                    <label class="form-label">
-                        Cliente
-                    </label>
-
-                    <input
-                        type="text"
-                        name="cliente"
-                        class="input-control"
-                        placeholder="Buscar cliente">
+                    <label class="form-label">Cliente</label>
+                    <input type="text" name="cliente" class="input-control" placeholder="Buscar cliente" value="<?= $valor('cliente') ?>">
                 </div>
-
                 <div>
-                    <label class="form-label">
-                        Estado
-                    </label>
-
+                    <label class="form-label">Estado</label>
                     <select name="estado" class="input-control">
                         <option value="">Todos</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="pagada">Pagada</option>
-                        <option value="vencida">Vencida</option>
+                        <option value="pendiente" <?= (isset($_GET['estado']) && $_GET['estado'] === 'pendiente') ? 'selected' : '' ?>>Pendiente</option>
+                        <option value="pagada" <?= (isset($_GET['estado']) && $_GET['estado'] === 'pagada') ? 'selected' : '' ?>>Pagada</option>
+                        <option value="vencida" <?= (isset($_GET['estado']) && $_GET['estado'] === 'vencida') ? 'selected' : '' ?>>Vencida</option>
                     </select>
                 </div>
-
                 <div>
-                    <label class="form-label">
-                        Fecha inicial
-                    </label>
-
-                    <input
-                        type="date"
-                        name="fecha_inicio"
-                        class="input-control">
+                    <label class="form-label">Fecha inicial</label>
+                    <input type="date" name="fecha_inicio" class="input-control" value="<?= $valor('fecha_inicio') ?>">
                 </div>
-
                 <div>
-                    <label class="form-label">
-                        Fecha final
-                    </label>
-
-                    <input
-                        type="date"
-                        name="fecha_fin"
-                        class="input-control">
+                    <label class="form-label">Fecha final</label>
+                    <input type="date" name="fecha_fin" class="input-control" value="<?= $valor('fecha_fin') ?>">
                 </div>
-
                 <div>
-                    <label class="form-label">
-                        Monto mínimo
-                    </label>
-
-                    <input
-                        type="number"
-                        name="monto_min"
-                        class="input-control"
-                        placeholder="$ 0">
+                    <label class="form-label">Monto mínimo</label>
+                    <input type="number" name="monto_min" class="input-control" placeholder="$ 0" value="<?= $valor('monto_min') ?>">
                 </div>
-
                 <div>
-                    <label class="form-label">
-                        Monto máximo
-                    </label>
-
-                    <input
-                        type="number"
-                        name="monto_max"
-                        class="input-control"
-                        placeholder="$ 0">
+                    <label class="form-label">Monto máximo</label>
+                    <input type="number" name="monto_max" class="input-control" placeholder="$ 0" value="<?= $valor('monto_max') ?>">
                 </div>
-
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.25rem;">
-
-                <button type="reset" class="btn btn-outline">
+                <a href="home.php?pg=19" class="btn btn-outline">
                     <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                     Limpiar
-                </button>
-
+                </a>
                 <button type="submit" class="btn btn-primary">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     Buscar
                 </button>
-
             </div>
-
         </form>
-
     </section>
 
     <section class="card">
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 1rem; flex-wrap: wrap;">
             <h2 class="section-title" style="margin-bottom: 0;">
-                <span class="icon-circle">
-                <i class="fa-solid fa-receipt" aria-hidden="true"></i>
-                </span>
+                <span class="icon-circle"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
                 Facturas registradas
             </h2>
-
-            <span style="color: var(--text-muted);">
-                30 registros
-            </span>
-
+            <span style="color: var(--text-muted);"><?= (int) $totalRegistros ?> registro<?= $totalRegistros === 1 ? '' : 's' ?></span>
         </div>
 
         <div class="table-wrapper">
-
             <table class="data-table">
-
                 <thead>
                     <tr>
                         <th>Factura</th>
                         <th>Fecha</th>
                         <th>Cliente</th>
-                        <th>Servicio</th>
-                        <th>Subtotal</th>
+                        <th>Paseo</th>
                         <th>Total</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
-                    <tr>
-                        <td>#FAC-00030</td>
-                        <td>05/05/2026</td>
-                        <td>Valentina Castillo</td>
-                        <td>Paseo Premium</td>
-                        <td>$ 35.000</td>
-                        <td>$ 40.000</td>
-                        <td>
-                            <span class="badge badge-active">PAGADA</span>
-                        </td>
-                        <td>
-                            <button type="button" class="btn btn-outline btn-sm" disabled aria-label="Detalle de demostración">
-                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            </button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>#FAC-00029</td>
-                        <td>04/05/2026</td>
-                        <td>Laura Gómez</td>
-                        <td>Paseo Básico</td>
-                        <td>$ 30.000</td>
-                        <td>$ 35.000</td>
-                        <td>
-                            <span class="badge badge-female">PENDIENTE</span>
-                        </td>
-                        <td>
-                            <button type="button" class="btn btn-outline btn-sm" disabled aria-label="Detalle de demostración">
-                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            </button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>#FAC-00028</td>
-                        <td>03/05/2026</td>
-                        <td>Carlos Ruiz</td>
-                        <td>Paseo Express</td>
-                        <td>$ 25.000</td>
-                        <td>$ 25.000</td>
-                        <td>
-                            <span class="badge" style="background: #fee2e2; color: #dc2626;">
-                                VENCIDA
-                            </span>
-                        </td>
-                        <td>
-                            <button type="button" class="btn btn-outline btn-sm" disabled aria-label="Detalle de demostración">
-                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            </button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>#FAC-00027</td>
-                        <td>02/05/2026</td>
-                        <td>Mariana López</td>
-                        <td>Paseo Senior</td>
-                        <td>$ 38.000</td>
-                        <td>$ 45.000</td>
-                        <td>
-                            <span class="badge badge-active">PAGADA</span>
-                        </td>
-                        <td>
-                            <button type="button" class="btn btn-outline btn-sm" disabled aria-label="Detalle de demostración">
-                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
-                            </button>
-                        </td>
-                    </tr>
-
+                    <?php if ($datAll) { foreach ($datAll as $dt) { ?>
+                        <?php
+                        $estiloEstado = 'background: #fee2e2; color: #dc2626;';
+                        if ($dt['estado'] === 'Pagada') {
+                            $estiloEstado = 'background: #d1fae5; color: #065f46;';
+                        } elseif ($dt['estado'] === 'Pendiente') {
+                            $estiloEstado = 'background: #fef3c7; color: #b45309;';
+                        }
+                        ?>
+                        <tr>
+                            <td><strong>#FAC-<?= str_pad((string) (int) $dt['idfac'], 5, '0', STR_PAD_LEFT) ?></strong></td>
+                            <td><?= $h($fecha($dt['fechfac'])) ?></td>
+                            <td><?= $h($dt['cliente']) ?></td>
+                            <td><?= $dt['idpas'] ? '#PAS-' . str_pad((string) (int) $dt['idpas'], 5, '0', STR_PAD_LEFT) : '—' ?></td>
+                            <td><?= $h($money($dt['preciolin'])) ?></td>
+                            <td><span class="badge" style="<?= $estiloEstado ?>"><?= $h(strtoupper($dt['estado'])) ?></span></td>
+                            <td>
+                                <div style="display: flex; gap: .4rem; flex-wrap: wrap;">
+                                    <a href="home.php?pg=18&idfac=<?= (int) $dt['idfac'] ?>" class="btn btn-outline btn-sm" aria-label="Ver detalle de la factura">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <?php if ($dt['estado'] !== 'Pagada') { ?>
+                                        <form method="POST" action="home.php?pg=19&ope=pagar&idfac=<?= (int) $dt['idfac'] ?>" onsubmit="return confirm('¿Marcar esta factura como pagada?');">
+                                            <input type="hidden" name="csrf_token" value="<?= $h($csrfToken) ?>">
+                                            <button type="submit" class="btn btn-primary btn-sm" aria-label="Marcar factura como pagada">
+                                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    <?php } ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php } } else { ?>
+                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No hay facturas que coincidan con los filtros.</td></tr>
+                    <?php } ?>
                 </tbody>
-
             </table>
-
         </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-
-            <span style="color: var(--text-muted); font-size: .85rem;">
-                Mostrando 1 a 4 de 30 registros
-            </span>
-
-            <div style="display: flex; gap: .4rem;">
-
-                <button type="button" class="btn btn-outline btn-sm" disabled>
-                    Anterior
-                </button>
-
-                <span class="btn btn-primary btn-sm" aria-current="page">
-                    1
-                </span>
-
-                <button type="button" class="btn btn-outline btn-sm" disabled>
-                    2
-                </button>
-
-                <button type="button" class="btn btn-outline btn-sm" disabled>
-                    3
-                </button>
-
-                <button type="button" class="btn btn-outline btn-sm" disabled>
-                    Siguiente
-                </button>
-
-            </div>
-
-        </div>
-
     </section>
 
 </section>
