@@ -78,7 +78,6 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                         <?php if ($tieneAcceso(12)) { ?>
                             <li><a class="dropdown-item" href="home.php?pg=12"><i class="fa-solid fa-list" aria-hidden="true"></i>Listado de rutas</a></li>
                         <?php } ?>
-                        <?php if ($tieneAcceso(13)) { ?><li><a class="dropdown-item" href="home.php?pg=13"><i class="fa-solid fa-person-walking" aria-hidden="true"></i>Agendar paseo</a></li><?php } ?>
                         <?php if ($tieneAcceso(14)) { ?>
                             <li><a class="dropdown-item" href="home.php?pg=14"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Solicitudes de paseo</a></li>
                         <?php } ?>
@@ -209,7 +208,6 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                         <?php if ($tieneAcceso(12)) { ?>
                             <a class="nav-link <?= $currentPg === 12 ? 'is-active' : '' ?>" href="home.php?pg=12"><i class="fa-solid fa-list" aria-hidden="true"></i>Listado de rutas</a>
                         <?php } ?>
-                        <?php if ($tieneAcceso(13)) { ?><a class="nav-link <?= $currentPg === 13 ? 'is-active' : '' ?>" href="home.php?pg=13"><i class="fa-solid fa-person-walking" aria-hidden="true"></i>Agendar paseo</a><?php } ?>
                         <?php if ($tieneAcceso(14)) { ?>
                             <a class="nav-link <?= $currentPg === 14 ? 'is-active' : '' ?>" href="home.php?pg=14"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Solicitudes de paseo</a>
                         <?php } ?>

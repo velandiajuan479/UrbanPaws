@@ -4,14 +4,24 @@ require_once __DIR__ . '/cserbase.php';
 require_once __DIR__ . '/../../models/modmserv/mserrut.php';
 require_once __DIR__ . '/../../models/modmserv/mserpas.php';
 require_once __DIR__ . '/../../models/mcofval.php';
+require_once __DIR__ . '/../../models/musupef.php';
+require_once __DIR__ . '/../../models/musuubi.php';
 
 $iduser = servRequireLogin();
+
+if (!servIsCliente($iduser)) {
+    servFlash('danger', 'Agendar un paseo es una acción del perfil Cliente.');
+    servRedirect(servIsPaseador($iduser) ? 14 : (servIsAdmin($iduser) ? 12 : 1));
+}
+
 $idrut = isset($_REQUEST['idrut']) ? (int) $_REQUEST['idrut'] : 0;
 $ope = isset($_REQUEST['ope']) ? $_REQUEST['ope'] : null;
 
 $mserrut = new mServRut();
 $mserpas = new mServPas();
 $dtRut = null;
+$dtCli = null;
+$dtUbi = null;
 $errores = [];
 $form = [];
 $flash = servTakeFlash();
@@ -24,6 +34,14 @@ if ($idrut > 0) {
 if (!$dtRut) {
     servFlash('info', 'Selecciona una ruta disponible para agendar un paseo.');
     servRedirect(11);
+}
+
+$musupef = new mUsuPef();
+$musuubi = new mUsuUbi();
+$musupef->setIduser($iduser);
+$dtCli = $musupef->getOne();
+if ($dtCli && !empty($dtCli['idubi'])) {
+    $dtUbi = $musuubi->getOne((int) $dtCli['idubi']);
 }
 
 $mcofval = new mCofVal();
@@ -93,6 +111,12 @@ if ($ope === 'save') {
 
         if ($inicio && strtotime($inicio) < time() + 86400) {
             $errores[] = 'El paseo debe agendarse con al menos 24 horas de antelación.';
+        }
+
+        if ($dtUbi && is_numeric($dtUbi['latubi']) && is_numeric($dtUbi['lngubi'])
+            && is_numeric($dtRut['lat_ini']) && is_numeric($dtRut['lng_ini'])
+            && servDistanciaKm($dtUbi['latubi'], $dtUbi['lngubi'], $dtRut['lat_ini'], $dtRut['lng_ini']) > 10) {
+            $errores[] = 'La ruta seleccionada está fuera de tu zona de cobertura (10 km).';
         }
 
         if ($idmasc <= 0) {

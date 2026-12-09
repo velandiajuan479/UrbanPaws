@@ -10,7 +10,7 @@ $descservVal = $form['descserv'] ?? '';
 $mapTitulo = 'Ubicación de la ruta';
 $mapDireccion = $dtRut['direccion_rut'] ?? '';
 $mapReferencia = $dtRut['referencia_rut'] ?? '';
-$minFecha = date('Y-m-d', strtotime('+2 days'));
+$minFecha = date('Y-m-d', strtotime('+1 day'));
 ?>
 
 <section class="container mb-5">
