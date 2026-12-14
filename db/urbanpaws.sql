@@ -458,7 +458,8 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, idmod
 (24, 'Modulos',                   'Modulos',       '1', 'fa-solid fa-cubes',            'home.php?pg=24', 7, 240, 'Vista vcofmod.php'),
 (25, 'Configuracion del sistema', 'Config.',       '1', 'fa-solid fa-gear',             'home.php?pg=25', 7, 250, 'Vista vcofcof.php'),
 (26, 'Dominios',                  'Dominios',      '1', 'fa-solid fa-tags',             'home.php?pg=26', 7, 260, 'Vista vcofdom.php'),
-(27, 'Valores',                   'Valores',       '1', 'fa-solid fa-list-ol',          'home.php?pg=27', 7, 270, 'Vista vcofval.php');
+(27, 'Valores',                   'Valores',       '1', 'fa-solid fa-list-ol',          'home.php?pg=27', 7, 270, 'Vista vcofval.php'),
+(32, 'Razas de mascotas',         'Razas de mascotas', '1', 'fa-solid fa-paw',               'home.php?pg=32', 7, 280, 'Vista vcofraz.php');
 
 Admin123!
 INSERT INTO `raza_mascota` (`idraz`, `nomraz`, `actraz`) VALUES
@@ -1018,7 +1019,8 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, ordpa
 (24, 'Modulos',                       'Modulos',      '1', 'fa-solid fa-cubes',             'home.php?pg=24', 240, 'Vista vcofmod.php'),
 (25, 'Configuracion del sistema',     'Config.',      '1', 'fa-solid fa-gear',              'home.php?pg=25', 250, 'Vista vcofcof.php'),
 (26, 'Dominios',                      'Dominios',     '1', 'fa-solid fa-tags',              'home.php?pg=26', 260, 'Vista vcofdom.php'),
-(27, 'Valores',                       'Valores',      '1', 'fa-solid fa-list-ol',           'home.php?pg=27', 270, 'Vista vcofval.php');
+(27, 'Valores',                       'Valores',      '1', 'fa-solid fa-list-ol',           'home.php?pg=27', 270, 'Vista vcofval.php'),
+(32, 'Razas de mascotas',             'Razas de mascotas', '1', 'fa-solid fa-paw',           'home.php?pg=32', 280, 'Vista vcofraz.php');
 
 UPDATE pagina SET mostpag = '1', descpag = 'Vista vserrutps.php' WHERE idpag = 12;
 UPDATE pagina SET mostpag = '1', descpag = 'Vista vsersercl.php' WHERE idpag = 15;

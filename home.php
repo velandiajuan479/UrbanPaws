@@ -11,7 +11,6 @@ if (!isset($_SESSION['iduser'])) {
 ob_start();
 
 $pg = isset($_GET['pg']) ? (int) $_GET['pg'] : 1;
-$seccionConfig = isset($_GET['seccion']) && $_GET['seccion'] === 'razas';
 $currentPg = $pg;
 require_once __DIR__ . '/models/conexion.php';
 require_once __DIR__ . '/models/musuperm.php';
@@ -25,9 +24,9 @@ $pageTitles = [
     20 => 'Reporte de facturas', 21 => 'PQRSF', 22 => 'PQRFS',
     23 => 'Páginas', 24 => 'Módulos', 25 => 'Configuración del sistema',
     26 => 'Dominios', 27 => 'Valores', 28 => 'Registro', 29 => 'Acceso',
-    30 => 'Actualizar contraseña', 31 => 'Recuperar contraseña',
+    30 => 'Actualizar contraseña', 31 => 'Recuperar contraseña', 32 => 'Razas de mascotas',
 ];
-$documentTitle = 'UrbanPaws — ' . ($seccionConfig && $pg === 25 ? 'Razas de mascotas' : ($pageTitles[$pg] ?? 'Panel'));
+$documentTitle = 'UrbanPaws — ' . ($pageTitles[$pg] ?? 'Panel');
 $pageViews = [
     1 => 'vusucli.php', 2 => 'vusuadmin.php', 3 => 'vusupas.php', 4 => 'vusupef.php',
     5 => 'vusulisusu.php', 6 => 'vusuval.php', 7 => 'vusudatper.php', 8 => 'vusuubi.php',
@@ -38,8 +37,19 @@ $pageViews = [
     17 => 'vfacfac.php', 18 => 'vfatdatfac.php', 19 => 'vfaclisfac.php', 20 => 'vfacrepfac.php',
     21 => 'modvpqr/vpqr.php', 22 => 'modvpqr/vpqradm.php',
     23 => 'vcofpag.php', 24 => 'vcofmod.php', 25 => 'vcofcof.php',
-    26 => 'vcofdom.php', 27 => 'vcofval.php',
+    26 => 'vcofdom.php', 27 => 'vcofval.php', 32 => 'vcofraz.php',
 ];
+$conexionMenu = (new Conexion())->get_conexion();
+$consultaPaginasMenu = $conexionMenu->prepare(
+    "SELECT p.idpag, p.nompag, p.icopag
+     FROM pagina p
+     INNER JOIN modulo m ON m.idmod = p.idmod
+     WHERE m.nommod = :nommod AND m.estamod = 1 AND p.mostpag = 1
+       AND p.idpag NOT IN (8, 23, 24, 25, 26, 27)
+     ORDER BY p.ordpag ASC, p.idpag ASC"
+);
+$consultaPaginasMenu->execute([':nommod' => 'Configuración']);
+$paginasMenuConfiguracion = $consultaPaginasMenu->fetchAll(PDO::FETCH_ASSOC);
 
 // El enrutado respeta la matriz pagxper administrada en pg=2.
 // pg=1 es el inicio del rol: Admin -> pg=2, Paseador -> pg=3, Cliente -> pg=1.
@@ -47,9 +57,6 @@ $permisosPagina = up_permisos();
 $paginaPermitida = $permisosPagina->puedeVer($pg);
 $viewKey = $pg === 1 ? $permisosPagina->dashboard() : $pg;
 $viewArchivo = isset($pageViews[$viewKey]) ? __DIR__ . '/views/' . $pageViews[$viewKey] : NULL;
-if ($pg === 25 && $seccionConfig) {
-    $viewArchivo = __DIR__ . '/views/vcofraz.php';
-}
 $viewValida = $viewArchivo !== NULL && is_file($viewArchivo);
 ?>
 <!DOCTYPE html>
