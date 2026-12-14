@@ -9,6 +9,7 @@ class mCofpag
     private $rutpag;
     private $ordpag;
     private $descpag;
+    private $idmod;
 
     // Getters
     function getIdpag()  { return $this->idpag; }
@@ -19,6 +20,7 @@ class mCofpag
     function getRutpag() { return $this->rutpag; }
     function getOrdpag() { return $this->ordpag; }
     function getDescpag(){ return $this->descpag; }
+    function getIdmod()  { return $this->idmod; }
 
     // Setters
     function setIdpag($v)  { return $this->idpag  = $v; }
@@ -29,12 +31,25 @@ class mCofpag
     function setRutpag($v) { return $this->rutpag = $v; }
     function setOrdpag($v) { return $this->ordpag = $v; }
     function setDescpag($v){ return $this->descpag= $v; }
+    function setIdmod($v)  { return $this->idmod  = $v; }
+
+    public function getModulos(){
+        try{
+            $sql = "SELECT idmod, nommod, estamod FROM modulo ORDER BY ordmod ASC, nommod ASC";
+            $modelo = new Conexion();
+            $conexion = $modelo->get_conexion();
+            $result = $conexion->prepare($sql);
+            $result->execute();
+            return $result->fetchAll(PDO::FETCH_ASSOC);
+        }catch(Exception $e){ echo "Error 7: " . $e; }
+    }
 
     public function getAll(){
         try{
             $sql = "SELECT p.idpag, p.nompag, p.titpag, p.mostpag, p.icopag, p.rutpag, p.ordpag, p.descpag,
-                           v.codval AS estado
+                           p.idmod, m.nommod, v.codval AS estado
                     FROM pagina p
+                    LEFT JOIN modulo m ON p.idmod = m.idmod
                     LEFT JOIN valor v ON p.mostpag = v.idval AND v.iddom = 1
                     ORDER BY p.ordpag ASC";
             $modelo = new Conexion();
@@ -48,7 +63,7 @@ class mCofpag
     public function getOne(){
         try{
             $sql = "SELECT p.idpag, p.nompag, p.titpag, p.mostpag, p.icopag, p.rutpag, p.ordpag, p.descpag,
-                           v.codval AS estado
+                           p.idmod, v.codval AS estado
                     FROM pagina p
                     LEFT JOIN valor v ON p.mostpag = v.idval AND v.iddom = 1
                     WHERE p.idpag = :idpag";
@@ -64,8 +79,8 @@ class mCofpag
 
     public function save(){
         try{
-            $sql = "INSERT INTO pagina(nompag, titpag, mostpag, icopag, rutpag, ordpag, descpag)
-                    VALUES(:nompag, :titpag, :mostpag, :icopag, :rutpag, :ordpag, :descpag)";
+            $sql = "INSERT INTO pagina(nompag, titpag, mostpag, icopag, rutpag, ordpag, descpag, idmod)
+                    VALUES(:nompag, :titpag, :mostpag, :icopag, :rutpag, :ordpag, :descpag, :idmod)";
             $modelo = new Conexion();
             $conexion = $modelo->get_conexion();
             $result = $conexion->prepare($sql);
@@ -76,6 +91,7 @@ class mCofpag
             $rutpag  = $this->getRutpag();  $result->bindParam(":rutpag",  $rutpag);
             $ordpag  = $this->getOrdpag();  $result->bindParam(":ordpag",  $ordpag);
             $descpag = $this->getDescpag(); $result->bindParam(":descpag", $descpag);
+            $idmod   = $this->getIdmod();   $result->bindParam(":idmod",   $idmod);
             $result->execute();
         }catch(Exception $e){ echo "Error 3: " . $e; }
     }
@@ -84,7 +100,7 @@ class mCofpag
         try{
             $sql = "UPDATE pagina SET
                     nompag=:nompag, titpag=:titpag, mostpag=:mostpag,
-                    icopag=:icopag, rutpag=:rutpag, ordpag=:ordpag, descpag=:descpag
+                    icopag=:icopag, rutpag=:rutpag, ordpag=:ordpag, descpag=:descpag, idmod=:idmod
                     WHERE idpag=:idpag";
             $modelo = new Conexion();
             $conexion = $modelo->get_conexion();
@@ -96,6 +112,7 @@ class mCofpag
             $rutpag  = $this->getRutpag();  $result->bindParam(":rutpag",  $rutpag);
             $ordpag  = $this->getOrdpag();  $result->bindParam(":ordpag",  $ordpag);
             $descpag = $this->getDescpag(); $result->bindParam(":descpag", $descpag);
+            $idmod   = $this->getIdmod();   $result->bindParam(":idmod",   $idmod);
             $idpag   = $this->getIdpag();   $result->bindParam(":idpag",   $idpag);
             $result->execute();
         }catch(Exception $e){ echo "Error 4: " . $e; }

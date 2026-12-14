@@ -15,6 +15,7 @@ $ope     = isset($_REQUEST["ope"])     ? $_REQUEST["ope"]     : NULL;
 $dtOn = null;
 $mcofpag = new mCofpag();
 $mcofval = new mCofVal();
+$datMod = $mcofpag->getModulos() ?: [];
 
 if (empty($_SESSION['token_pag'])) {
     $_SESSION['token_pag'] = bin2hex(random_bytes(32));
@@ -47,9 +48,19 @@ if ($ope == "toggle" && $_SERVER['REQUEST_METHOD'] === 'POST' && $tokenValido) {
 }
 
 if($ope == "save"){
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$tokenValido) {
+        echo '<script>alert("La solicitud expiró. Inténtalo de nuevo.");window.location.href = "home.php?pg=23";</script>';
+        exit();
+    }
     $estadoValido = filter_var($mostpag, FILTER_VALIDATE_INT);
     if (!in_array($estadoValido, [1, 2], true)) {
         echo '<script>alert("Estado inválido.");window.location.href = "home.php?pg=23";</script>';
+        exit();
+    }
+    $idmodRaw = $_POST['idmod'] ?? '';
+    $idmodValido = $idmodRaw === '' ? null : filter_var($idmodRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($idmodRaw !== '' && (!$idmodValido || !in_array($idmodValido, array_map('intval', array_column($datMod, 'idmod')), true))) {
+        echo '<script>alert("Módulo inválido.");window.location.href = "home.php?pg=23";</script>';
         exit();
     }
     $mcofpag->setNompag($nompag);
@@ -59,6 +70,7 @@ if($ope == "save"){
     $mcofpag->setRutpag($rutpag);
     $mcofpag->setOrdpag($ordpag);
     $mcofpag->setDescpag($descpag);
+    $mcofpag->setIdmod($idmodValido);
 
     if($idpag){
         $mcofpag->upd();
