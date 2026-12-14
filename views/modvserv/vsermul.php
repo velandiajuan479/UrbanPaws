@@ -49,7 +49,7 @@
                             <?php } ?>
                         </td>
                         <td>
-                            <form action="home.php?pg=15&amp;ope=mul_save" method="POST" class="row g-2 align-items-end">
+                            <form action="home.php?pg=16&amp;ope=mul_save" method="POST" class="row g-2 align-items-end">
                                 <?= servCsrfField() ?>
                                 <input type="hidden" name="iduser_sancion" value="<?= (int) $dt['iduser'] ?>">
                                 <div class="col-6">

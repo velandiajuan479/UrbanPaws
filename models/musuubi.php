@@ -6,22 +6,41 @@ class mUsuUbi
     private $idubi;
     private $nomubi;
     private $depaubi;
+    private $latubi;
+    private $lngubi;
     private $errcod = 0;
 
     function getErrcod(){return $this->errcod;}
     function setIdubi($idubi){$this->idubi = (int) $idubi;}
     function setNomubi($nomubi){$this->nomubi = $nomubi;}
     function setDepaubi($depaubi){$this->depaubi = $depaubi;}
+    function getLatubi(){return $this->latubi;}
+    function getLngubi(){return $this->lngubi;}
+    function setLatubi($latubi){$this->latubi = $latubi;}
+    function setLngubi($lngubi){$this->lngubi = $lngubi;}
 
     public function getAll(){
         try{
             $conexion = (new Conexion())->get_conexion();
-            $stmt = $conexion->prepare("SELECT idubi, nomubi, depaubi FROM ubicacion ORDER BY nomubi ASC");
+            $stmt = $conexion->prepare("SELECT idubi, nomubi, depaubi, latubi, lngubi FROM ubicacion ORDER BY nomubi ASC");
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }catch(PDOException $e){
             error_log("mUsuUbi::getAll " . $e->getMessage());
             return [];
+        }
+    }
+
+    public function getOne($idubi){
+        try{
+            $conexion = (new Conexion())->get_conexion();
+            $stmt = $conexion->prepare("SELECT idubi, nomubi, depaubi, latubi, lngubi FROM ubicacion WHERE idubi = :idubi");
+            $stmt->bindValue(':idubi', (int) $idubi, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        }catch(PDOException $e){
+            error_log("mUsuUbi::getOne " . $e->getMessage());
+            return false;
         }
     }
 

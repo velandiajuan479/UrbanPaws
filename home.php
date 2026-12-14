@@ -14,12 +14,13 @@ $pg = isset($_GET['pg']) ? (int) $_GET['pg'] : 1;
 $currentPg = $pg;
 require_once __DIR__ . '/models/conexion.php';
 require_once __DIR__ . '/models/musuperm.php';
+require_once __DIR__ . '/models/env.php';
 $pageTitles = [
     1 => 'Inicio', 2 => 'Administradores', 3 => 'Paseador', 4 => 'Mi perfil',
     5 => 'Usuarios', 6 => 'Validación de paseadores', 7 => 'Datos personales',
     8 => 'Ubicaciones', 9 => 'Mascotas', 10 => 'Dueños de mascotas',
     11 => 'Rutas disponibles', 12 => 'Listado de rutas', 13 => 'Agendar paseo',
-    14 => 'Solicitudes de paseo', 15 => 'Servicios', 16 => 'Reporte de servicios',
+    14 => 'Solicitudes de paseo', 15 => 'Mis servicios', 16 => 'Multas',
     17 => 'Nueva factura', 18 => 'Detalle de factura', 19 => 'Facturas',
     20 => 'Reporte de facturas', 21 => 'PQRSF', 22 => 'PQRFS',
     23 => 'Páginas', 24 => 'Módulos', 25 => 'Configuración del sistema',
@@ -33,7 +34,7 @@ $pageViews = [
     9 => 'vmasmas.php',
     11 => 'modvserv/vserrutcl.php', 12 => 'modvserv/vserrutps.php',
     13 => 'modvserv/vserpas.php', 14 => 'modvserv/vserserps.php',
-    15 => 'modvserv/vsersercl.php',
+    15 => 'modvserv/vsersercl.php', 16 => 'modvserv/vsersercladm.php',
     17 => 'vfacfac.php', 18 => 'vfatdatfac.php', 19 => 'vfaclisfac.php', 20 => 'vfacrepfac.php',
     21 => 'modvpqr/vpqr.php', 22 => 'modvpqr/vpqradm.php',
     23 => 'vcofpag.php', 24 => 'vcofmod.php', 25 => 'vcofcof.php',
@@ -58,6 +59,8 @@ $paginaPermitida = $permisosPagina->puedeVer($pg);
 $viewKey = $pg === 1 ? $permisosPagina->dashboard() : $pg;
 $viewArchivo = isset($pageViews[$viewKey]) ? __DIR__ . '/views/' . $pageViews[$viewKey] : NULL;
 $viewValida = $viewArchivo !== NULL && is_file($viewArchivo);
+$needsMap = $paginaPermitida && $viewValida && in_array($pg, [11, 12, 13], true);
+$googleMapsKey = $needsMap ? trim((string) up_env('GOOGLE_MAPS_API_KEY', '')) : '';
 ?>
 <!DOCTYPE html>
 <html lang="es">

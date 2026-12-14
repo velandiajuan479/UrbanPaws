@@ -150,7 +150,61 @@ function servIsCliente($iduser)
 
 function servCanManageRoutes($iduser)
 {
-    return servIsAdmin($iduser) || servIsPaseador($iduser);
+    return servIsPaseador($iduser);
+}
+
+function servExpirarSolicitudes()
+{
+    static $ejecutado = false;
+    if ($ejecutado) {
+        return 0;
+    }
+    $ejecutado = true;
+
+    require_once __DIR__ . '/../../models/modmserv/mserpas.php';
+    require_once __DIR__ . '/../../models/modmserv/msernotif.php';
+
+    $modelo = new mServPas();
+    $ids = $modelo->expirarVencidas();
+
+    foreach ($ids as $idpas) {
+        $modelo->setIdpas((int) $idpas);
+        $paseo = $modelo->getOne();
+        if ($paseo) {
+            mServNotif::estado($paseo, 'Expirado');
+        }
+    }
+
+    return count($ids);
+}
+
+function servPaseoEstados()
+{
+    return ['Solicitado', 'Aceptado', 'Rechazado', 'Cancelado', 'Finalizado', 'Expirado'];
+}
+
+function servPaseoEstadoValido($estado)
+{
+    return in_array((string) $estado, servPaseoEstados(), true);
+}
+
+function servPaseoEstadoNormalizado($estado)
+{
+    $estado = (string) $estado;
+    return $estado === 'Terminado' ? 'Finalizado' : $estado;
+}
+
+function servRequireRoles($roles, $pgDestino = 11)
+{
+    $iduser = servRequireLogin();
+    foreach ((array) $roles as $rol) {
+        if (servHasRole($iduser, $rol)) {
+            return $iduser;
+        }
+    }
+
+    servFlash('danger', 'Tu usuario no tiene permisos para acceder a esta sección.');
+    servRedirect($pgDestino);
 }
 
 function servH($valor)
@@ -161,6 +215,21 @@ function servH($valor)
 function servPrice($valor)
 {
     return '$' . number_format((float) $valor, 0, ',', '.');
+}
+
+function servDistanciaKm($lat1, $lng1, $lat2, $lng2)
+{
+    $lat1 = (float) $lat1;
+    $lng1 = (float) $lng1;
+    $lat2 = (float) $lat2;
+    $lng2 = (float) $lng2;
+    $dLat = deg2rad($lat2 - $lat1);
+    $dLng = deg2rad($lng2 - $lng1);
+    $a = sin($dLat / 2) * sin($dLat / 2)
+        + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) * sin($dLng / 2);
+    $a = min(1, max(0, $a));
+
+    return 6371 * 2 * atan2(sqrt($a), sqrt(1 - $a));
 }
 
 function servFecha($valor)
@@ -210,6 +279,8 @@ function servBadge($estado)
         'Rechazado' => 'danger',
         'Cancelado' => 'secondary',
         'Terminado' => 'primary',
+        'Finalizado' => 'primary',
+        'Expirado' => 'dark',
         'Pendiente' => 'warning text-dark',
         'Aplicada' => 'danger',
         'Pagada' => 'success',

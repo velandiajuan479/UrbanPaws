@@ -1,20 +1,10 @@
 <?php
-    use PHPMailer\PHPMailer\PHPMailer;
-    use PHPMailer\PHPMailer\Exception;
-    use PHPMailer\PHPMailer\SMTP;
-
-    require_once __DIR__ . '/../vendor/autoload.php';
     require_once __DIR__ . '/../models/mextolv.php';
+    require_once __DIR__ . '/../models/modmserv/msermail.php';
 
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
-
-    // ================== CONFIGURACIÓN SMTP (GMAIL) ==================
-    // Reemplaza por tu correo Gmail y tu Contraseña de Aplicación (16 caracteres).
-    $smtpUser = 'preubasbedano@gmail.com';
-    $smtpPass = 'hwhwlbtigtryuwin';
-    // ===============================================================
 
     $emailu = isset($_POST["emailu"]) && is_string($_POST["emailu"]) ? trim($_POST["emailu"]) : "";
     $ope    = isset($_POST["ope"]) ? $_POST["ope"] : "";
@@ -23,7 +13,7 @@
     $mensaje = "";
     $tipo_mensaje = "";
 
-    $smtpConfigurado = $smtpUser !== 'tu_correo@gmail.com' && $smtpPass !== 'tu_app_password';
+    $smtpConfigurado = mServMail::configurado();
     $mensajeGenerico = "Si el correo está registrado, recibirás la clave temporal en unos minutos. Revisa tu carpeta de spam si no la ves.";
 
     if ($ope === "request_temporary_password") {
@@ -31,7 +21,7 @@
             $mensaje = "El correo electrónico no es válido.";
             $tipo_mensaje = "danger";
         } elseif (!$smtpConfigurado) {
-            $mensaje = "El envío de correo no está configurado. Reemplaza tu_correo@gmail.com y tu_app_password en cextolv.php.";
+            $mensaje = "El envío de correo no está configurado. Completa las variables SMTP en el archivo .env.";
             $tipo_mensaje = "warning";
         } else {
             try {
@@ -59,44 +49,26 @@
                         $basePath = $directorio === '/' || $directorio === '.' ? '' : rtrim($directorio, '/');
                         $enlace = $scheme . '://' . $host . $basePath . '/index.php?pg=30&emailu=' . urlencode($user['emailu']);
 
-                        try {
-                            $mail = new PHPMailer(true);
-                            $mail->isSMTP();
-                            $mail->CharSet = 'UTF-8';
-                            $mail->Host = 'smtp.gmail.com';
-                            $mail->SMTPAuth = true;
-                            $mail->Username = $smtpUser;
-                            $mail->Password = $smtpPass;
-                            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-                            $mail->Port = 587;
-                            $mail->setFrom($smtpUser, 'UrbanPaws');
-                            $mail->addAddress($emailu);
-                            $mail->isHTML(true);
-                            $mail->Subject = 'Clave temporal para restablecer tu contraseña';
+                        $nombre = htmlspecialchars((string) $user['prinom'], ENT_QUOTES, 'UTF-8');
+                        $claveHtml = htmlspecialchars($claveTemp, ENT_QUOTES, 'UTF-8');
+                        $enlaceHtml = htmlspecialchars($enlace, ENT_QUOTES, 'UTF-8');
 
-                            $nombre = htmlspecialchars((string) $user['prinom'], ENT_QUOTES, 'UTF-8');
-                            $claveHtml = htmlspecialchars($claveTemp, ENT_QUOTES, 'UTF-8');
-                            $enlaceHtml = htmlspecialchars($enlace, ENT_QUOTES, 'UTF-8');
+                        $html = '<p>Hola ' . $nombre . ',</p>'
+                            . '<p>Recibimos una solicitud para restablecer tu contraseña en UrbanPaws.</p>'
+                            . '<p><strong>Clave temporal:</strong> <code>' . $claveHtml . '</code></p>'
+                            . '<p><a href="' . $enlaceHtml . '" style="display:inline-block;padding:10px 18px;background:#20372d;color:#ffffff;text-decoration:none;border-radius:6px;">Ir a cambiar contraseña</a></p>'
+                            . '<p>La clave es válida durante 5 minutos. Si no solicitaste este cambio, ignora este mensaje.</p>';
+                        $texto = "Hola " . $user['prinom'] . ",\n\n"
+                            . "Clave temporal: " . $claveTemp . "\n\n"
+                            . "Cambia tu contraseña aquí: " . $enlace . "\n\n"
+                            . "La clave es válida durante 5 minutos.";
 
-                            $mail->Body = '<p>Hola ' . $nombre . ',</p>'
-                                . '<p>Recibimos una solicitud para restablecer tu contraseña en UrbanPaws.</p>'
-                                . '<p><strong>Clave temporal:</strong> <code>' . $claveHtml . '</code></p>'
-                                . '<p><a href="' . $enlaceHtml . '" style="display:inline-block;padding:10px 18px;background:#20372d;color:#ffffff;text-decoration:none;border-radius:6px;">Ir a cambiar contraseña</a></p>'
-                                . '<p>La clave es válida durante 5 minutos. Si no solicitaste este cambio, ignora este mensaje.</p>';
-                            $mail->AltBody = "Hola " . $user['prinom'] . ",\n\n"
-                                . "Clave temporal: " . $claveTemp . "\n\n"
-                                . "Cambia tu contraseña aquí: " . $enlace . "\n\n"
-                                . "La clave es válida durante 5 minutos.";
-
-                            $mail->send();
-
+                        if (!mServMail::enviar($emailu, 'Clave temporal para restablecer tu contraseña', $html, $texto)) {
+                            $mensaje = "No se pudo enviar el correo. Verifica la configuración SMTP.";
+                            $tipo_mensaje = "danger";
+                        } else {
                             $mensaje = $mensajeGenerico;
                             $tipo_mensaje = "success";
-                        } catch (\Throwable $e) {
-                            $detalleSmtp = isset($mail) ? $mail->ErrorInfo : 'PHPMailer no inicializado';
-                            error_log('Error SMTP al enviar clave temporal: ' . $e->getMessage() . ' | ' . $detalleSmtp);
-                            $mensaje = "No se pudo enviar el correo. Verifica tus credenciales SMTP de Gmail.";
-                            $tipo_mensaje = "danger";
                         }
                     }
                 }
