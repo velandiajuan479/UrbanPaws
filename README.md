@@ -90,11 +90,24 @@ Edita los archivos de configuración en la carpeta `models/`:
 
 ### Variables de entorno
 
-Copia `.env.example` como `.env` y completa los valores. El archivo `.env` no se versiona.
+Crea manualmente un archivo `.env` en la raíz del proyecto. El archivo `.env` no se versiona y cada integrante debe ajustar sus valores según su entorno.
 
-```bash
-cp .env.example .env
+```env
+APP_URL=http://localhost/UrbanPaws
+GOOGLE_MAPS_API_KEY=tu_clave
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=
+SMTP_FROM_NAME=UrbanPaws
+SMTP_ENCRYPTION=tls
+# SERV_MAIL_DISABLED=1
 ```
+
+- `APP_URL`: URL base de la instalación. En Linux suele ser `http://localhost/UrbanPaws`; en Windows con XAMPP en el puerto 8080, `http://localhost:8080/UrbanPaws`.
+- `GOOGLE_MAPS_API_KEY`: clave de Google Maps.
+- `SMTP_*`: credenciales del servidor de correo para el módulo Servicios. Si aún no están configuradas, deja los campos vacíos o define `SERV_MAIL_DISABLED=1` para pruebas locales.
 
 ### Google Maps
 
@@ -112,7 +125,7 @@ El módulo Servicios usa Google Maps para crear rutas con trayecto A→B→A.
    - **Referentes HTTP:** `http://localhost/UrbanPaws/*`, `http://localhost:8080/UrbanPaws/*`, `http://127.0.0.1/UrbanPaws/*`, `http://127.0.0.1:8080/UrbanPaws/*` y el dominio de producción.
    - **Restricciones de API:** Maps JavaScript API, Places API (New), Routes API y Geocoding API.
 
-En este equipo XAMPP escucha en el puerto `8080`; el puerto `80` está ocupado por otro servicio. Si tu instalación usa otro puerto, ajusta los referentes de la clave.
+Ajusta los referentes al puerto real de tu XAMPP (por ejemplo, `80` en Linux o `8080` en Windows).
 6. Configura una alerta de presupuesto.
 7. Guarda la clave en `.env`:
 
@@ -129,7 +142,7 @@ Si el autocompletado devuelve `403 Permission denied`:
 - Si **Geocoding funciona pero Places y Routes fallan**, la facturación y los referentes están bien: falta habilitar/autorizar **Places API (New)** y **Routes API**.
 - Confirma que **Places API (New)** esté habilitada y marcada en **Restricciones de API** de la clave. No sirve la “Places API” Legacy.
 - Confirma que **Routes API** esté habilitada y marcada en **Restricciones de API**. No sirve “Directions API” Legacy.
-- Confirma que el referente incluya el puerto real (`http://localhost:8080/UrbanPaws/*`).
+- Confirma que el referente incluya el puerto real de tu instalación.
 - Habilita **Geocoding API** para obtener la dirección al marcar A o B con clic en el mapa. Si falta, el punto se marca igual, pero solo se muestran coordenadas.
 
 ### Correo y expiración de solicitudes
