@@ -27,13 +27,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorRaza = 'No se pudo validar el formulario. Recarga la página e inténtalo de nuevo.';
     } elseif ($operacion === 'toggle') {
         if ($idrazEditar && $mcofraz->toggle($idrazEditar)) {
-            header('Location: home.php?pg=25&seccion=razas&resultado=estado');
+            header('Location: home.php?pg=32&resultado=estado');
             exit();
         }
         $errorRaza = 'No se pudo cambiar el estado de la raza.';
     } elseif ($operacion === 'eli') {
         if ($idrazEditar && $mcofraz->delete($idrazEditar)) {
-            header('Location: home.php?pg=25&seccion=razas&resultado=eliminada');
+            header('Location: home.php?pg=32&resultado=eliminada');
             exit();
         }
         $errorRaza = 'No se pudo eliminar. La raza puede estar asociada a mascotas existentes.';
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? $mcofraz->update($idrazEditar, $nombreRaza, $actraz)
                 : $mcofraz->save($nombreRaza, $actraz);
             if ($guardado) {
-                header('Location: home.php?pg=25&seccion=razas&resultado=' . ($idrazEditar ? 'actualizada' : 'guardada'));
+                header('Location: home.php?pg=32&resultado=' . ($idrazEditar ? 'actualizada' : 'guardada'));
                 exit();
             }
             $errorRaza = 'No se pudo guardar la raza. Comprueba que no esté registrada y vuelve a intentarlo.';

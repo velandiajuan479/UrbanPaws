@@ -21,6 +21,9 @@ $tieneAccesoGrupo = static function ($paginas) use ($tieneAcceso) {
     }
     return false;
 };
+$paginasExtraConfiguracion = array_values(array_filter($paginasMenuConfiguracion ?? [], static function ($pagina) use ($tieneAcceso) {
+    return $tieneAcceso((int) $pagina['idpag']);
+}));
 $navEnlaces = $navEnlaces ?? [];
 $navGrupos = $navGrupos ?? [];
 $initial = function_exists('mb_substr') ? mb_strtoupper(mb_substr($displayName, 0, 1, 'UTF-8'), 'UTF-8') : strtoupper(substr($displayName, 0, 1));
@@ -32,11 +35,12 @@ $navGroups = [
 ];
 $puedeVerServicios = $tieneAccesoGrupo($navGroups['servicios']);
 $puedeVerFacturacion = $tieneAccesoGrupo($navGroups['facturacion']);
-$puedeVerGestion = $tieneAccesoGrupo($navGroups['gestion']);
+$puedeVerGestion = $tieneAccesoGrupo($navGroups['gestion']) || count($paginasExtraConfiguracion) > 0;
 $puedeVerPqrs = $tieneAccesoGrupo($navGroups['pqrs']);
 $serviceActive = in_array($currentPg, $navGroups['servicios'], true);
 $billingActive = in_array($currentPg, $navGroups['facturacion'], true);
-$managementActive = in_array($currentPg, $navGroups['gestion'], true);
+$managementActive = in_array($currentPg, $navGroups['gestion'], true)
+    || in_array($currentPg, array_map('intval', array_column($paginasExtraConfiguracion, 'idpag')), true);
 $pqrsActive = in_array($currentPg, $navGroups['pqrs'], true);
 $nomPerfHeader = strtolower($displayRole);
 $esAdminHeader = strpos($nomPerfHeader, 'admin') !== false;
@@ -128,17 +132,19 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                         <?php if ($tieneAcceso(6)) { ?><li><a class="dropdown-item" href="home.php?pg=6"><i class="fa-solid fa-user-check" aria-hidden="true"></i>Validar paseadores</a></li><?php } ?>
                         <?php if ($tieneAcceso(7)) { ?><li><a class="dropdown-item" href="home.php?pg=7"><i class="fa-solid fa-address-card" aria-hidden="true"></i>Datos personales</a></li><?php } ?>
                         <?php if ($tieneAcceso(8)) { ?><li><a class="dropdown-item" href="home.php?pg=8"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Ubicaciones</a></li><?php } ?>
-                        <?php if ($tieneAccesoGrupo([23, 24, 25, 26, 27])) { ?>
+                        <?php if ($tieneAccesoGrupo([23, 24, 25, 26, 27]) || $paginasExtraConfiguracion) { ?>
                         <li><hr class="dropdown-divider"></li>
                         <li><span class="dropdown-header">Sistema</span></li>
                         <?php if ($tieneAcceso(23)) { ?><li><a class="dropdown-item" href="home.php?pg=23"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i>Páginas</a></li><?php } ?>
                         <?php if ($tieneAcceso(24)) { ?><li><a class="dropdown-item" href="home.php?pg=24"><i class="fa-solid fa-cubes" aria-hidden="true"></i>Módulos</a></li><?php } ?>
                         <?php if ($tieneAcceso(25)) { ?>
                             <li><a class="dropdown-item" href="home.php?pg=25"><i class="fa-solid fa-gear" aria-hidden="true"></i>Configuración</a></li>
-                            <li><a class="dropdown-item" href="home.php?pg=25&amp;seccion=razas"><i class="fa-solid fa-paw" aria-hidden="true"></i>Razas de mascotas</a></li>
                         <?php } ?>
                         <?php if ($tieneAcceso(26)) { ?><li><a class="dropdown-item" href="home.php?pg=26"><i class="fa-solid fa-tags" aria-hidden="true"></i>Dominios</a></li><?php } ?>
                         <?php if ($tieneAcceso(27)) { ?><li><a class="dropdown-item" href="home.php?pg=27"><i class="fa-solid fa-list-ol" aria-hidden="true"></i>Valores</a></li><?php } ?>
+                        <?php foreach ($paginasExtraConfiguracion as $paginaMenu) { ?>
+                            <li><a class="dropdown-item" href="home.php?pg=<?= (int) $paginaMenu['idpag'] ?>"><i class="<?= htmlspecialchars((string) $paginaMenu['icopag'], ENT_QUOTES, 'UTF-8') ?>" aria-hidden="true"></i><?= htmlspecialchars((string) $paginaMenu['nompag'], ENT_QUOTES, 'UTF-8') ?></a></li>
+                        <?php } ?>
                         <?php } ?>
                     </ul>
                 </li>
@@ -246,11 +252,13 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                         <?php if ($tieneAcceso(23)) { ?><a class="nav-link <?= $currentPg === 23 ? 'is-active' : '' ?>" href="home.php?pg=23"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i>Páginas</a><?php } ?>
                         <?php if ($tieneAcceso(24)) { ?><a class="nav-link <?= $currentPg === 24 ? 'is-active' : '' ?>" href="home.php?pg=24"><i class="fa-solid fa-cubes" aria-hidden="true"></i>Módulos</a><?php } ?>
                         <?php if ($tieneAcceso(25)) { ?>
-                            <a class="nav-link <?= $currentPg === 25 && !$seccionConfig ? 'is-active' : '' ?>" href="home.php?pg=25"><i class="fa-solid fa-gear" aria-hidden="true"></i>Configuración</a>
-                            <a class="nav-link <?= $currentPg === 25 && $seccionConfig ? 'is-active' : '' ?>" href="home.php?pg=25&amp;seccion=razas"><i class="fa-solid fa-paw" aria-hidden="true"></i>Razas de mascotas</a>
+                            <a class="nav-link <?= $currentPg === 25 ? 'is-active' : '' ?>" href="home.php?pg=25"><i class="fa-solid fa-gear" aria-hidden="true"></i>Configuración</a>
                         <?php } ?>
                         <?php if ($tieneAcceso(26)) { ?><a class="nav-link <?= $currentPg === 26 ? 'is-active' : '' ?>" href="home.php?pg=26"><i class="fa-solid fa-tags" aria-hidden="true"></i>Dominios</a><?php } ?>
                         <?php if ($tieneAcceso(27)) { ?><a class="nav-link <?= $currentPg === 27 ? 'is-active' : '' ?>" href="home.php?pg=27"><i class="fa-solid fa-list-ol" aria-hidden="true"></i>Valores</a><?php } ?>
+                        <?php foreach ($paginasExtraConfiguracion as $paginaMenu) { ?>
+                            <a class="nav-link <?= $currentPg === (int) $paginaMenu['idpag'] ? 'is-active' : '' ?>" href="home.php?pg=<?= (int) $paginaMenu['idpag'] ?>"><i class="<?= htmlspecialchars((string) $paginaMenu['icopag'], ENT_QUOTES, 'UTF-8') ?>" aria-hidden="true"></i><?= htmlspecialchars((string) $paginaMenu['nompag'], ENT_QUOTES, 'UTF-8') ?></a>
+                        <?php } ?>
                     </details>
                 </li>
                 <?php } ?>

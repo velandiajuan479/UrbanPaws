@@ -23,7 +23,7 @@
         <div class="alert alert-danger" role="alert"><?= htmlspecialchars($errorRaza, ENT_QUOTES, 'UTF-8') ?></div>
     <?php } ?>
 
-    <form action="home.php?pg=25&amp;seccion=razas" method="POST" class="row g-3 align-items-end">
+    <form action="home.php?pg=32" method="POST" class="row g-3 align-items-end">
         <input type="hidden" name="ope" value="save">
         <input type="hidden" name="idraz" value="<?= (int) $idrazEditar ?>">
         <div class="col-md-8">
@@ -43,7 +43,7 @@
         </fieldset>
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['token_cofraz'], ENT_QUOTES, 'UTF-8') ?>">
         <div class="col-12">
-            <?php if ($idrazEditar) { ?><a href="home.php?pg=25&amp;seccion=razas" class="btn btn-accent me-2">Cancelar</a><?php } ?>
+            <?php if ($idrazEditar) { ?><a href="home.php?pg=32" class="btn btn-accent me-2">Cancelar</a><?php } ?>
             <button type="submit" class="btn btn-primary"><i class="fa-solid <?= $idrazEditar ? 'fa-floppy-disk' : 'fa-plus' ?> me-2" aria-hidden="true"></i><?= $idrazEditar ? 'Guardar cambios' : 'Crear raza' ?></button>
         </div>
     </form>
@@ -76,10 +76,10 @@
                         <div class="card-footer border-0 pt-0 pb-3 px-3 bg-white">
                             <hr class="mt-0 mb-3 text-muted opacity-25">
                             <div class="d-flex gap-2">
-                                <a href="home.php?pg=25&amp;seccion=razas&amp;ope=edi&amp;idraz=<?= (int) $raza['idraz'] ?>" class="btn btn-accent shadow-sm flex-fill" title="Editar raza" aria-label="Editar <?= $nombreRazaTarjeta ?>">
+                                <a href="home.php?pg=32&amp;ope=edi&amp;idraz=<?= (int) $raza['idraz'] ?>" class="btn btn-accent shadow-sm flex-fill" title="Editar raza" aria-label="Editar <?= $nombreRazaTarjeta ?>">
                                     <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                                 </a>
-                                <form action="home.php?pg=25&amp;seccion=razas" method="POST" class="m-0 d-flex flex-fill">
+                                <form action="home.php?pg=32" method="POST" class="m-0 d-flex flex-fill">
                                     <input type="hidden" name="ope" value="toggle">
                                     <input type="hidden" name="idraz" value="<?= (int) $raza['idraz'] ?>">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['token_cofraz'], ENT_QUOTES, 'UTF-8') ?>">
@@ -87,7 +87,7 @@
                                         <i class="fa-solid <?= $razaActiva ? 'fa-toggle-on' : 'fa-toggle-off' ?>" aria-hidden="true"></i>
                                     </button>
                                 </form>
-                                <form action="home.php?pg=25&amp;seccion=razas" method="POST" class="m-0 d-flex flex-fill" onsubmit="return confirm('¿Eliminar esta raza?');">
+                                <form action="home.php?pg=32" method="POST" class="m-0 d-flex flex-fill" onsubmit="return confirm('¿Eliminar esta raza?');">
                                     <input type="hidden" name="ope" value="eli">
                                     <input type="hidden" name="idraz" value="<?= (int) $raza['idraz'] ?>">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['token_cofraz'], ENT_QUOTES, 'UTF-8') ?>">
