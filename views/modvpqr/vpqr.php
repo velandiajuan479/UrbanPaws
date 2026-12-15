@@ -27,6 +27,13 @@
                         <option value="<?= $h($tipo) ?>"><?= $h($tipo) ?></option>
                     <?php } ?>
                 </select>
+                <div class="text-small text-muted mt-2">
+                    <span class="badge bg-primary me-1">Peticion</span>
+                    <span class="badge bg-warning text-dark me-1">Queja</span>
+                    <span class="badge bg-danger me-1">Reclamo</span>
+                    <span class="badge bg-info text-dark me-1">Sugerencia</span>
+                    <span class="badge bg-success">Felicitacion</span>
+                </div>
             </div>
 
             <div class="form-group col-md-11">
