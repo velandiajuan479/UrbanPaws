@@ -26,7 +26,7 @@ class mExtreccon {
 
     // BUSCAR POR EMAIL (usuario activo)
     public function getByEmail(){
-        $sql = "SELECT iduser, emailu, claveu, exp_clave
+        $sql = "SELECT iduser, emailu, passusu, claveu, exp_clave
                 FROM usuario
                 WHERE emailu = :emailu
                 AND estusr = 1

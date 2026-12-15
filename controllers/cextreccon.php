@@ -41,7 +41,7 @@
         } elseif(strlen($nueva_pass) < 8){
             $mensaje = "La nueva contraseña debe tener al menos 8 caracteres.";
             $tipo_mensaje = "danger";
-        } elseif($nueva_pass === $passActual){
+        } elseif(password_verify($nueva_pass, $passActual)){
             $mensaje = "La nueva contraseña no puede ser igual a la actual. Por favor, use una contraseña diferente.";
             $tipo_mensaje = "danger";
         } else {
