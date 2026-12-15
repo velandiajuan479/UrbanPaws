@@ -25,7 +25,7 @@ $pageTitles = [
     20 => 'Reporte de facturas', 21 => 'PQRSF', 22 => 'PQRFS',
     23 => 'Páginas', 24 => 'Módulos', 25 => 'Configuración del sistema',
     26 => 'Dominios', 27 => 'Valores', 28 => 'Registro', 29 => 'Acceso',
-    30 => 'Actualizar contraseña', 31 => 'Recuperar contraseña', 32 => 'Razas de mascotas',
+    30 => 'Actualizar contraseña', 31 => 'Recuperar contraseña', 32 => 'Razas de mascotas', 33 => 'Quiero ser paseador',
 ];
 $documentTitle = 'UrbanPaws — ' . ($pageTitles[$pg] ?? 'Panel');
 $pageViews = [
@@ -38,7 +38,7 @@ $pageViews = [
     17 => 'vfacfac.php', 18 => 'vfatdatfac.php', 19 => 'vfaclisfac.php', 20 => 'vfacrepfac.php',
     21 => 'modvpqr/vpqr.php', 22 => 'modvpqr/vpqradm.php',
     23 => 'vcofpag.php', 24 => 'vcofmod.php', 25 => 'vcofcof.php',
-    26 => 'vcofdom.php', 27 => 'vcofval.php', 32 => 'vcofraz.php',
+    26 => 'vcofdom.php', 27 => 'vcofval.php', 32 => 'vcofraz.php', 33 => 'vusuquiero.php',
 ];
 $conexionMenu = (new Conexion())->get_conexion();
 $consultaPaginasMenu = $conexionMenu->prepare(
