@@ -55,15 +55,10 @@ $authPage = isset($_GET['pg']) ? (int) $_GET['pg'] : 29;
                     <p class="welcome-lead">Gestiona con calma todo lo que hace bien a tu mascota.</p>
                 </div>
 
-                <ul class="nav auth-tabs" id="authTabs" role="tablist" aria-label="Acceso a UrbanPaws">
+                <ul class="nav auth-tabs d-none" id="authTabs" role="tablist" aria-label="Acceso a UrbanPaws">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="login-tab" data-auth-tab="login" type="button" role="tab" aria-controls="login" aria-selected="true">
                             <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>Ingresar
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="registro-tab" data-auth-tab="registro" type="button" role="tab" aria-controls="registro" aria-selected="false">
-                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>Crear cuenta
                         </button>
                     </li>
                 </ul>
@@ -121,15 +116,16 @@ $authPage = isset($_GET['pg']) ? (int) $_GET['pg'] : 29;
         }
 
         function openAuthTab(tab) {
-            authTabs.classList.remove('d-none');
             secondaryLinks.classList.toggle('d-none', tab !== 'registro');
             const selectedButton = tab === 'registro' ? registrationTab : loginTab;
             const selectedPane = document.getElementById(tab === 'registro' ? 'registro' : 'login');
-            authTabs.querySelectorAll('[role="tab"]').forEach(function (button) {
-                const isSelected = button === selectedButton;
-                button.classList.toggle('active', isSelected);
-                button.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-            });
+            if (selectedButton) {
+                authTabs.querySelectorAll('[role="tab"]').forEach(function (button) {
+                    const isSelected = button === selectedButton;
+                    button.classList.toggle('active', isSelected);
+                    button.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                });
+            }
             document.querySelectorAll('#authTabsContent > .tab-pane').forEach(function (pane) {
                 pane.classList.remove('show', 'active');
             });

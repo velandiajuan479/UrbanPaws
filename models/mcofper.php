@@ -25,7 +25,7 @@ class mCofPer
     {
         try{
             $sql = "SELECT idpag, titpag, nompag, mostpag, icopag, rutpag, ordpag, descpag
-                    FROM pagina ORDER BY ordpag ASC, idpag ASC";
+                    FROM pagina WHERE mostpag = 1 ORDER BY ordpag ASC, idpag ASC";
             $modelo = new Conexion();
             $conexion = $modelo->get_conexion();
             $result = $conexion->prepare($sql);
@@ -75,13 +75,18 @@ class mCofPer
         try{
             $conexion->beginTransaction();
 
-            $sql = "DELETE FROM pagxper WHERE idperf = :idperf";
+            // Se conservan asignaciones de páginas ocultas para restaurarlas al reactivarlas.
+            $sql = "DELETE px FROM pagxper px
+                    INNER JOIN pagina p ON p.idpag = px.idpag AND p.mostpag = 1
+                    WHERE px.idperf = :idperf";
             $result = $conexion->prepare($sql);
             $result->bindParam(":idperf", $idperf);
             $result->execute();
 
             if(count($ids) > 0){
-                $sql = "INSERT INTO pagxper (idpag, idperf) VALUES (:idpag, :idperf)";
+                $sql = "INSERT INTO pagxper (idpag, idperf)
+                        SELECT p.idpag, :idperf FROM pagina p
+                        WHERE p.idpag = :idpag AND p.mostpag = 1";
                 $result = $conexion->prepare($sql);
                 foreach($ids as $idpag){
                     $idpag = (int) $idpag;

@@ -7,7 +7,7 @@
                     <p class="text-muted">Únete a la familia Urban Paws</p>
                 </div>
                 
-                <?php if(isset($mensaje) && $mensaje != ""): ?>
+<?php if(isset($mensaje) && $mensaje != ""): ?>
                     <div class="alert alert-<?php echo $tipo_mensaje; ?> alert-dismissible fade show" role="alert">
                         <?php echo $mensaje; ?>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>

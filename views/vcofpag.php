@@ -7,6 +7,7 @@
     </h4>
     <form action="home.php?pg=23&ope=save" method="POST" class="row g-3">
         <input type="hidden" id="idpag" name="idpag" value="<?= $dtOn ? $dtOn['idpag'] : '' ?>">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfTokenPag, ENT_QUOTES, 'UTF-8') ?>">
 
         <!-- Nombre de la página -->
         <div class="col-md-4">
@@ -75,6 +76,23 @@
                    value="<?= $dtOn ? $dtOn['ordpag'] : '' ?>">
         </div>
 
+        <div class="col-md-4">
+            <i class="fa-solid fa-layer-group"></i>
+            <label class="form-label" for="idmod">Módulo</label>
+            <select class="form-select" id="idmod" name="idmod">
+                <option value="">Sin módulo</option>
+                <?php foreach ($datMod as $modulo) {
+                    $moduloId = (int) $modulo['idmod'];
+                    $moduloNombre = (string) $modulo['nommod'];
+                    $moduloInactivo = (int) $modulo['estamod'] !== 1;
+                ?>
+                    <option value="<?= $moduloId ?>" <?= (int) ($dtOn['idmod'] ?? 0) === $moduloId ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($moduloNombre, ENT_QUOTES, 'UTF-8') ?><?= $moduloInactivo ? ' (inactivo)' : '' ?>
+                    </option>
+                <?php } ?>
+            </select>
+        </div>
+
         <!-- Descripción corta -->
         <div class="col-md-8">
             <i class="fa-solid fa-align-left"></i>
@@ -106,7 +124,7 @@
         <i class="fa-solid fa-table-list"></i>
         Lista de páginas
     </h5>
-    <div data-card-table data-card-sort-label="Página" data-card-filters
+    <div data-card-table data-card-sort-label="Página" data-card-filters data-card-module-filter
          data-card-filter-active-label="Visibles" data-card-filter-inactive-label="Ocultas">
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xxl-4 g-3" data-card-list>
             <?php if ($datAll) { foreach ($datAll AS $dt) {
@@ -114,9 +132,10 @@
                 $tituloPagina = htmlspecialchars((string) $dt['titpag'], ENT_QUOTES, 'UTF-8');
                 $rutaPagina = htmlspecialchars((string) $dt['rutpag'], ENT_QUOTES, 'UTF-8');
                 $descripcionPagina = htmlspecialchars((string) $dt['descpag'], ENT_QUOTES, 'UTF-8');
+                $nombreModulo = htmlspecialchars((string) ($dt['nommod'] ?? 'Sin módulo'), ENT_QUOTES, 'UTF-8');
                 $paginaVisible = $dt['mostpag'] == '1';
             ?>
-                <div class="col" data-card-item data-card-status="<?= $paginaVisible ? 'active' : 'inactive' ?>" data-card-sort="<?= $nombrePagina ?>">
+                <div class="col" data-card-item data-card-status="<?= $paginaVisible ? 'active' : 'inactive' ?>" data-card-module="<?= $dt['idmod'] === null ? 'none' : (int) $dt['idmod'] ?>" data-card-module-name="<?= $nombreModulo ?>" data-card-sort="<?= $nombrePagina ?>">
                     <article class="card h-100 shadow-sm border-0 vid-card">
                         <div class="card-body p-3 d-flex flex-column justify-content-between">
                             <div>
@@ -140,6 +159,11 @@
                                 <div class="p-2 mb-2 rounded-3 border" style="font-size:0.8rem;background:var(--bg-soft-blue);border-color:var(--border-light)!important;">
                                     <span class="text-muted d-block" style="font-size:0.72rem;">Ruta de la página</span>
                                     <span class="fw-bold text-success text-break d-block"><i class="fa-solid fa-route me-1"></i><?= $rutaPagina ?></span>
+                                </div>
+
+                                <div class="p-2 mb-2 rounded-3 border" style="font-size:0.8rem;background:var(--bg-soft-blue);border-color:var(--border-light)!important;">
+                                    <span class="text-muted d-block" style="font-size:0.72rem;">Módulo</span>
+                                    <span class="fw-bold text-break d-block"><i class="fa-solid fa-layer-group me-1"></i><?= $nombreModulo ?></span>
                                 </div>
 
                                 <div class="d-flex justify-content-between gap-1 text-muted mb-2" style="font-size:0.78rem;">

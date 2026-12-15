@@ -95,10 +95,12 @@ $(function () {
 
         var page = 1;
         var cardFilter = table.getAttribute('data-card-filter-value') || 'all';
+        var moduleFilter = table.getAttribute('data-card-module-filter-value') || 'all';
         function render() {
             var query = search.value.trim().toLocaleLowerCase();
             var filtered = items.filter(function (item) {
                 if (cardFilter !== 'all' && item.getAttribute('data-card-status') !== cardFilter) return false;
+                if (moduleFilter !== 'all' && item.getAttribute('data-card-module') !== moduleFilter) return false;
                 var text = item.getAttribute('data-card-search') || item.textContent;
                 return text.toLocaleLowerCase().indexOf(query) !== -1;
             });
@@ -130,6 +132,7 @@ $(function () {
         next.addEventListener('click', function () { page += 1; render(); });
         table.addEventListener('card-filter-change', function (event) {
             cardFilter = event.detail.value || 'all';
+            moduleFilter = event.detail.module || 'all';
             page = 1;
             render();
         });

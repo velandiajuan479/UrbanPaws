@@ -34,6 +34,10 @@ if ($ope == "toggle") {
 }
 
 if($ope == "save") {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$tokenValido) {
+        echo '<script>alert("Solicitud inválida. Intenta nuevamente.");window.location.href = "home.php?pg=27";</script>';
+        exit();
+    }
     $estadoValido = filter_var($estaval, FILTER_VALIDATE_INT);
     if (!in_array($estadoValido, [1, 2], true)) {
         echo '<script>alert("Estado inválido.");window.location.href = "home.php?pg=27";</script>';
@@ -53,8 +57,17 @@ echo '<script>window.location.href = "home.php?pg=27";</script>';    exit();
 }
 
 // Operación de Eliminar
-if($ope == "eli" AND $idval) {
-    $mcofval->setIdval($idval);
+if ($ope == "eli") {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$tokenValido) {
+        echo '<script>alert("Solicitud inválida. Intenta nuevamente.");window.location.href = "home.php?pg=27";</script>';
+        exit();
+    }
+    $idvalValido = filter_var($idval, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!$idvalValido) {
+        echo '<script>window.location.href = "home.php?pg=27";</script>';
+        exit();
+    }
+    $mcofval->setIdval($idvalValido);
     $mcofval->del();
 echo '<script>window.location.href = "home.php?pg=27";</script>';    exit();
 }
@@ -65,8 +78,14 @@ if($ope == "edi" AND $idval) {
 }
 
 $dtdom = $mcofdom->getAll();
-$datAll = $mcofval->getAll() ?: [];
-$datEst = array_values(array_filter($datAll, static function ($valor) {
-    return (int) $valor['iddom'] === 1 && in_array((int) $valor['idval'], [1, 2], true);
+$dtdom = array_values(array_filter($dtdom ?: [], static function ($dominio) use ($dtOn) {
+    return (int) $dominio['actdom'] === 1
+        || ($dtOn && (int) $dominio['iddom'] === (int) $dtOn['iddom']);
 }));
+$mcofvalEstado = new mCofVal();
+$mcofvalEstado->setIddom(1);
+$datEst = array_values(array_filter($mcofvalEstado->getByDom() ?: [], static function ($valor) {
+    return in_array((int) $valor['idval'], [1, 2], true);
+}));
+$datAll = $mcofval->getAll() ?: [];
 ?>

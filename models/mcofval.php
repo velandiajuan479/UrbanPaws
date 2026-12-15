@@ -61,7 +61,7 @@ class mCofVal{
         try{
             $sql = "SELECT v.idval, v.codval, v.PARAVAL, v.estaval, v.iddom, d.nomdom
                     FROM valor v
-                    INNER JOIN dominio d ON v.iddom = d.iddom
+                    INNER JOIN dominio d ON v.iddom = d.iddom AND d.actdom = 1
                     WHERE v.iddom = :iddom AND v.estaval = 1
                     ORDER BY v.idval ASC";
             $modelo = new Conexion();

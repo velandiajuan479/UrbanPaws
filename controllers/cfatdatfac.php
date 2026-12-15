@@ -1,51 +1,31 @@
 <?php
 
+require_once("models/mfacfac.php");
 require_once("models/mfatdatfac.php");
 
-$iddetfac = isset($_REQUEST["iddetfac"]) ? $_REQUEST["iddetfac"] : NULL;
-$timpfin = isset($_POST["timpfin"]) ? $_POST["timpfin"] : NULL;
-$subtotal = isset($_POST["subtotal"]) ? $_POST["subtotal"] : NULL;
-$idrut = isset($_POST["idrut"]) ? $_POST["idrut"] : NULL;
-$idserv = isset($_POST["idserv"]) ? $_POST["idserv"] : NULL;
-$idmasc = isset($_POST["idmasc"]) ? $_POST["idmasc"] : NULL;
+$idfac = isset($_GET["idfac"]) ? (int) $_GET["idfac"] : 0;
 
-$ope = isset($_REQUEST["ope"]) ? $_REQUEST["ope"] : 0;
-
-$dton = NULL;
-
+$mfacfac = new mfacfac();
 $mfatdatfac = new mfatdatfac();
 
-$datAll = $mfatdatfac->getAll();
+$datFacturas = $mfacfac->getAll();
 
-$mfatdatfac->setIddetfac($iddetfac);
+if ($idfac <= 0 && $datFacturas) {
+    $idfac = (int) $datFacturas[0]["idfac"];
+}
 
-if ($ope == "save") {
+$dtFactura = null;
+$datDetalle = [];
+$subtotalDetalle = 0;
 
-    $mfatdatfac->setTimpfin($timpfin);
-    $mfatdatfac->setSubtotal($subtotal);
-    $mfatdatfac->setIdrut($idrut);
-    $mfatdatfac->setIdserv($idserv);
-    $mfatdatfac->setIdmasc($idmasc);
+if ($idfac > 0) {
+    $mfacfac->setIdfac($idfac);
+    $dtFactura = $mfacfac->getOne();
+    $datDetalle = $mfatdatfac->getByFactura($idfac);
 
-    if ($iddetfac) {
-        $mfatdatfac->upd();
-    } else {
-        $mfatdatfac->save();
+    foreach ($datDetalle as $linea) {
+        $subtotalDetalle += (float) ($linea["subtotal"] ?? 0);
     }
-
-    $datAll = $mfatdatfac->getAll();
-}
-
-if ($ope == "eli" && $iddetfac) {
-
-    $mfatdatfac->del();
-
-    $datAll = $mfatdatfac->getAll();
-}
-
-if ($ope == "edi" && $iddetfac) {
-
-    $dton = $mfatdatfac->getOne();
 }
 
 ?>

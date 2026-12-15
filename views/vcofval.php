@@ -6,7 +6,8 @@
         Nuevo Valor
     </h4> 
     
-    <form action="index.php?pg=27&ope=save" method="POST" class="row g-3">
+    <form action="home.php?pg=27&ope=save" method="POST" class="row g-3">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfTokenCofval, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" id="idval" name="idval" value="<?= $dtOn ? $dtOn['idval'] : '' ?>">
     <!--Selección de dominio-->
         <div class="col-md-4">
@@ -17,7 +18,7 @@
                     <option value="0">Selecciona Dominio</option>
                     <?php if($dtdom) { foreach($dtdom AS $dd){?>
                     <option value="<?= $dd["iddom"];?>" <?= ($dtOn && $dtOn["iddom"] == $dd["iddom"]) ? 'selected' : '' ?>>
-                        <?= $dd["nomdom"]; ?>
+                        <?= htmlspecialchars((string) $dd["nomdom"], ENT_QUOTES, 'UTF-8') ?><?= (int) $dd['actdom'] === 1 ? '' : ' (Inactivo)' ?>
                     </option>
                     <?php }}?>
                 </select>
@@ -104,7 +105,7 @@
                         <div class="card-footer border-0 pt-0 pb-3 px-3 bg-white">
                             <hr class="mt-0 mb-3 text-muted opacity-25">
                             <div class="d-flex gap-2">
-                                <a href="index.php?pg=27&ope=edi&idval=<?= (int) $dt['idval'] ?>" class="btn btn-accent shadow-sm flex-fill" title="Editar valor" aria-label="Editar <?= $codigoValor ?>">
+                                <a href="home.php?pg=27&ope=edi&idval=<?= (int) $dt['idval'] ?>" class="btn btn-accent shadow-sm flex-fill" title="Editar valor" aria-label="Editar <?= $codigoValor ?>">
                                     <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                                 </a>
                                 <form action="home.php?pg=27&ope=toggle" method="POST" class="m-0 d-flex flex-fill">
@@ -114,9 +115,13 @@
                                         <i class="fa-solid <?= $valorActivo ? 'fa-toggle-on' : 'fa-toggle-off' ?>" aria-hidden="true"></i>
                                     </button>
                                 </form>
-                                <a href="index.php?pg=27&ope=eli&idval=<?= (int) $dt['idval'] ?>" class="btn btn-outline-secondary shadow-sm flex-fill" title="Eliminar valor" aria-label="Eliminar <?= $codigoValor ?>" onclick="return confirm('¿Estás seguro de borrar?');">
-                                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                                </a>
+                                <form action="home.php?pg=27&ope=eli" method="POST" class="m-0 d-flex flex-fill" onsubmit="return confirm('¿Estás seguro de borrar?');">
+                                    <input type="hidden" name="idval" value="<?= (int) $dt['idval'] ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfTokenCofval, ENT_QUOTES, 'UTF-8') ?>">
+                                    <button type="submit" class="btn btn-outline-secondary shadow-sm w-100" title="Eliminar valor" aria-label="Eliminar <?= $codigoValor ?>">
+                                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </article>

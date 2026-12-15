@@ -1,9 +1,15 @@
+<?php
+    $emailuValor = isset($_GET["emailu"]) && is_string($_GET["emailu"]) ? $_GET["emailu"] : "";
+    if (isset($emailu) && is_string($emailu) && $emailu !== "") {
+        $emailuValor = $emailu;
+    }
+?>
 <div class="login-box w-100">
     <section class="card card-form p-4" aria-labelledby="reset-title">
         <div class="mb-4">
             <span class="eyebrow">Último paso</span>
             <h2 id="reset-title">Actualizar contraseña</h2>
-            <p class="mb-0">Confirma tu correo y establece una nueva contraseña.</p>
+            <p class="mb-0">Confirma tu correo, ingresa la clave temporal y establece una nueva contraseña.</p>
         </div>
 
         <?php if (isset($mensaje) && $mensaje !== ''): ?>
@@ -19,7 +25,14 @@
                 <label for="reset_emailu" class="form-label">Correo electrónico</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
-                    <input type="email" name="emailu" id="reset_emailu" class="form-control" placeholder="correo@ejemplo.com" autocomplete="email" required>
+                    <input type="email" name="emailu" id="reset_emailu" class="form-control" placeholder="correo@ejemplo.com" autocomplete="email" value="<?= htmlspecialchars($emailuValor, ENT_QUOTES, 'UTF-8') ?>" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="reset_clave_temp" class="form-label">Clave temporal</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+                    <input type="text" name="clave_temp" id="reset_clave_temp" class="form-control" placeholder="Clave recibida por correo" autocomplete="one-time-code" required>
                 </div>
             </div>
             <div class="mb-3">

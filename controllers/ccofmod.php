@@ -67,9 +67,9 @@ if($ope == "edi" AND $idmod) {
 
 
 $mcofvalEst = new mCofVal;
-$valoresEstado = $mcofvalEst->getAll() ?: [];
-$datEst = array_values(array_filter($valoresEstado, static function ($valor) {
-    return (int) $valor['iddom'] === 1 && in_array((int) $valor['idval'], [1, 2], true);
+$mcofvalEst->setIddom(1);
+$datEst = array_values(array_filter($mcofvalEst->getByDom() ?: [], static function ($valor) {
+    return in_array((int) $valor['idval'], [1, 2], true);
 }));
 
 $mcofvalIco = new mCofVal;

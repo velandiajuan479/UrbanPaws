@@ -59,9 +59,9 @@ if($ope == "edi" AND $iddom) {
     $dtOn = $mcofdom->getOne();
 }
 
-$valoresEstado = $mcofval->getAll() ?: [];
-$datEst = array_values(array_filter($valoresEstado, static function ($valor) {
-    return (int) $valor['iddom'] === 1 && in_array((int) $valor['idval'], [1, 2], true);
+$mcofval->setIddom(1);
+$datEst = array_values(array_filter($mcofval->getByDom() ?: [], static function ($valor) {
+    return in_array((int) $valor['idval'], [1, 2], true);
 }));
 $datAll = $mcofdom->getAll();
 
