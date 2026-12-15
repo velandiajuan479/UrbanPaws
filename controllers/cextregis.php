@@ -78,13 +78,13 @@
                             
                             $nombre = htmlspecialchars($prinom, ENT_QUOTES, 'UTF-8');
                             $mail->Body = '<p>Hola ' . $nombre . ',</p>'
-                                . '<p>¡Gracias por escoger nuestro servicio! 🎉</p>'
+                                . '<p>Gracias por confiar en Urban Paws. 🎉</p>'
                                 . '<p>Tu cuenta ha sido registrada exitosamente.</p>'
                                 . '<p>Ya puedes iniciar sesión y comenzar a explorar.</p>'
                                 . '<p>Atentamente,</p>'
                                 . '<p>El equipo de Urban Paws</p>';
                             $mail->AltBody = "Hola " . $nombre . ",\n\n"
-                                . "¡Gracias por escoger nuestro servicio! 🎉\n\n"
+                                . "Gracias por confiar en Urban Paws. 🎉\n\n"
                                 . "Tu cuenta ha sido registrada exitosamente.\n\n"
                                 . "Ya puedes iniciar sesión y comenzar a explorar.\n\n"
                                 . "Atentamente,\n"
