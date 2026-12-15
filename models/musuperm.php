@@ -98,9 +98,10 @@ class mUsuPerm
                 $ids[] = $rol['idperf'];
             }
             $marcadores = implode(',', array_fill(0, count($ids), '?'));
-            $sqlPaginas = "SELECT DISTINCT idpag FROM pagxper
-                           WHERE idperf IN ($marcadores)
-                           ORDER BY idpag";
+            $sqlPaginas = "SELECT DISTINCT xp.idpag FROM pagxper xp
+                           INNER JOIN pagina p ON p.idpag = xp.idpag AND p.mostpag = 1
+                           WHERE xp.idperf IN ($marcadores)
+                           ORDER BY xp.idpag";
             $result = $conexion->prepare($sqlPaginas);
             $result->execute($ids);
             foreach ($result->fetchAll(PDO::FETCH_ASSOC) as $fila) {
@@ -201,6 +202,10 @@ class mUsuPerm
         }
         if (!$this->cargar()) {
             return false;
+        }
+        // El administrador necesita el gestor para poder reactivar páginas ocultas.
+        if ($pg === 23 && $this->esAdmin()) {
+            return true;
         }
         return in_array($pg, $this->paginas, true);
     }
