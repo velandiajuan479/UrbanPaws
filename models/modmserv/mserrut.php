@@ -23,6 +23,7 @@ class mServRut
     private $referencia_fin;
     private $polylinerut;
     private $duracion_min;
+    private $servtipo;
 
     public function getIdrut()        { return $this->idrut; }
     public function getNomrut()       { return $this->nomrut; }
@@ -43,6 +44,7 @@ class mServRut
     public function getReferenciaFin(){ return $this->referencia_fin; }
     public function getPolylinerut()  { return $this->polylinerut; }
     public function getDuracionMin()  { return $this->duracion_min; }
+    public function getServtipo()     { return $this->servtipo; }
 
     public function setIdrut($idrut)               { $this->idrut = $idrut; }
     public function setNomrut($nomrut)             { $this->nomrut = $nomrut; }
@@ -63,6 +65,7 @@ class mServRut
     public function setReferenciaFin($referencia_fin){ $this->referencia_fin = $referencia_fin; }
     public function setPolylinerut($polylinerut)    { $this->polylinerut = $polylinerut; }
     public function setDuracionMin($duracion_min)   { $this->duracion_min = $duracion_min; }
+    public function setServtipo($servtipo)          { $this->servtipo = $servtipo; }
 
     public function getAll()
     {
@@ -72,7 +75,7 @@ class mServRut
                            TIME_FORMAT(r.horafin, '%H:%i') AS horafin_fmt,
                            r.precioini, r.direccion_rut, r.referencia_rut,
                            r.lat_ini, r.lng_ini, r.lat_fin, r.lng_fin,
-                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min,
+                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min, r.servtipo,
                            ub.nomubi, ub.depaubi,
                            u.prinom, u.priapel
                     FROM ruta r
@@ -99,7 +102,7 @@ class mServRut
                            TIME_FORMAT(r.horafin, '%H:%i') AS horafin_fmt,
                            r.precioini, r.direccion_rut, r.referencia_rut,
                            r.lat_ini, r.lng_ini, r.lat_fin, r.lng_fin,
-                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min,
+                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min, r.servtipo,
                            ub.nomubi, ub.depaubi,
                            u.prinom, u.priapel, u.foto, u.emailu, u.teleu, u.docu
                     FROM ruta r
@@ -127,7 +130,7 @@ class mServRut
                            TIME_FORMAT(r.horafin, '%H:%i') AS horafin_fmt,
                            r.precioini, r.direccion_rut, r.referencia_rut,
                            r.lat_ini, r.lng_ini, r.lat_fin, r.lng_fin,
-                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min,
+                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min, r.servtipo,
                            ub.nomubi, ub.depaubi,
                            u.prinom, u.priapel
                     FROM ruta r
@@ -156,7 +159,7 @@ class mServRut
                            TIME_FORMAT(r.horafin, '%H:%i') AS horafin_fmt,
                            r.precioini, r.direccion_rut, r.referencia_rut,
                            r.lat_ini, r.lng_ini, r.lat_fin, r.lng_fin,
-                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min,
+                           r.direccion_fin, r.referencia_fin, r.polylinerut, r.duracion_min, r.servtipo,
                            ub.nomubi, ub.depaubi,
                            u.prinom, u.priapel, u.foto
                     FROM ruta r
@@ -193,11 +196,11 @@ class mServRut
             $sql = "INSERT INTO ruta
                         (nomrut, distrut, iduser, idubi, estarut, horaini, horafin, precioini,
                          direccion_rut, referencia_rut, lat_ini, lng_ini, lat_fin, lng_fin,
-                         direccion_fin, referencia_fin, polylinerut, duracion_min)
+                         direccion_fin, referencia_fin, polylinerut, duracion_min, servtipo)
                     VALUES
                         (:nomrut, :distrut, :iduser, :idubi, :estarut, :horaini, :horafin, :precioini,
                          :direccion_rut, :referencia_rut, :lat_ini, :lng_ini, :lat_fin, :lng_fin,
-                         :direccion_fin, :referencia_fin, :polylinerut, :duracion_min)";
+                         :direccion_fin, :referencia_fin, :polylinerut, :duracion_min, :servtipo)";
 
             $conexion = (new Conexion())->get_conexion();
             $result = $conexion->prepare($sql);
@@ -222,6 +225,8 @@ class mServRut
             $result->bindValue(":referencia_fin", $this->getReferenciaFin() !== '' ? $this->getReferenciaFin() : null, $this->getReferenciaFin() !== '' ? PDO::PARAM_STR : PDO::PARAM_NULL);
             $result->bindValue(":polylinerut", $this->getPolylinerut() !== '' ? $this->getPolylinerut() : null, $this->getPolylinerut() !== '' ? PDO::PARAM_STR : PDO::PARAM_NULL);
             $result->bindValue(":duracion_min", $this->getDuracionMin() !== null && $this->getDuracionMin() !== '' ? (int) $this->getDuracionMin() : null, $this->getDuracionMin() !== null && $this->getDuracionMin() !== '' ? PDO::PARAM_INT : PDO::PARAM_NULL);
+            $servtipo = trim((string) $this->getServtipo());
+            $result->bindValue(":servtipo", $servtipo !== '' ? $servtipo : 'Individual');
 
             $result->execute();
 
@@ -252,7 +257,8 @@ class mServRut
                         direccion_fin = :direccion_fin,
                         referencia_fin = :referencia_fin,
                         polylinerut = :polylinerut,
-                        duracion_min = :duracion_min
+                        duracion_min = :duracion_min,
+                        servtipo = :servtipo
                     WHERE idrut = :idrut";
 
             $conexion = (new Conexion())->get_conexion();
@@ -278,6 +284,8 @@ class mServRut
             $result->bindValue(":referencia_fin", $this->getReferenciaFin() !== '' ? $this->getReferenciaFin() : null, $this->getReferenciaFin() !== '' ? PDO::PARAM_STR : PDO::PARAM_NULL);
             $result->bindValue(":polylinerut", $this->getPolylinerut() !== '' ? $this->getPolylinerut() : null, $this->getPolylinerut() !== '' ? PDO::PARAM_STR : PDO::PARAM_NULL);
             $result->bindValue(":duracion_min", $this->getDuracionMin() !== null && $this->getDuracionMin() !== '' ? (int) $this->getDuracionMin() : null, $this->getDuracionMin() !== null && $this->getDuracionMin() !== '' ? PDO::PARAM_INT : PDO::PARAM_NULL);
+            $servtipo = trim((string) $this->getServtipo());
+            $result->bindValue(":servtipo", $servtipo !== '' ? $servtipo : 'Individual');
 
             return $result->execute();
         } catch (Exception $e) {

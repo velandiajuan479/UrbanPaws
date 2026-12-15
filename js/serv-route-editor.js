@@ -38,6 +38,7 @@
         var routePolylines = [];
         var activePoint = 'A';
         var geocoder = new google.maps.Geocoder();
+        var RouteClass = null;
 
         element.dataset.routeEditorInit = '1';
 
@@ -70,6 +71,9 @@
             });
             form.querySelectorAll('[data-route-mode]').forEach(function (button) {
                 button.setAttribute('aria-pressed', button.dataset.routeMode === point ? 'true' : 'false');
+            });
+            form.querySelectorAll('[data-route-input]').forEach(function (input) {
+                input.classList.toggle('is-active', input.dataset.routeInput === point);
             });
         }
 
@@ -126,6 +130,7 @@
             setField('lat_' + (key === 'A' ? 'ini' : 'fin'), location.lat());
             setField('lng_' + (key === 'A' ? 'ini' : 'fin'), location.lng());
             setField(key === 'A' ? 'direccion_rut' : 'direccion_fin', address || formatLatLng(location));
+            setField(key === 'A' ? 'punto_a' : 'punto_b', address || formatLatLng(location));
 
             var label = form.querySelector('[data-route-label="' + key + '"]');
             if (label) {
@@ -137,10 +142,14 @@
             setField('distrut', '');
             setField('duracion_min', '');
             setField('polylinerut', '');
-            setStatus('Punto ' + key + ' marcado. Pulsa Enrutar para calcular A→B→A.');
+            setStatus('Punto ' + key + ' marcado.');
 
             if (key === 'A' && !points.B) {
                 setActivePoint('B');
+            }
+
+            if (points.A && points.B) {
+                calculateRoute();
             }
         }
 
@@ -178,22 +187,85 @@
             });
         }
 
+        async function calculateRoute() {
+            if (!RouteClass) {
+                return;
+            }
+
+            if (!points.A || !points.B) {
+                setStatus('Marca los puntos A y B con clic en el mapa.');
+                return;
+            }
+
+            setStatus('Enrutando A→B→A...');
+
+            try {
+                var result = await RouteClass.computeRoutes({
+                    origin: points.A.location,
+                    destination: points.A.location,
+                    intermediates: [{ location: points.B.location }],
+                    travelMode: 'WALKING',
+                    fields: ['path', 'distanceMeters', 'durationMillis', 'viewport']
+                });
+
+                if (!result.routes || !result.routes.length) {
+                    setStatus('No se pudo calcular la ruta.');
+                    return;
+                }
+
+                var route = result.routes[0];
+                var path = [];
+
+                clearRoute();
+                routePolylines = route.createPolylines();
+                routePolylines.forEach(function (polyline) {
+                    polyline.setMap(map);
+                    polyline.getPath().forEach(function (latLng) {
+                        path.push([latLng.lat(), latLng.lng()]);
+                    });
+                });
+
+                if (route.viewport) {
+                    map.fitBounds(route.viewport);
+                }
+
+                var km = (route.distanceMeters / 1000).toFixed(2);
+                var minutes = Math.max(1, Math.round(route.durationMillis / 60000));
+                setField('distrut', km);
+                setField('duracion_min', minutes);
+                setField('polylinerut', JSON.stringify(path));
+                setStatus('Ruta A→B→A calculada: ' + km + ' km / ' + minutes + ' min.');
+            } catch (error) {
+                console.error(error);
+                setStatus('Error al enrutar: ' + (error && error.message ? error.message : 'desconocido'));
+            }
+        }
+
         async function init() {
-            var placesLibrary = await google.maps.importLibrary('places');
             await google.maps.importLibrary('marker');
             var routesLibrary = await google.maps.importLibrary('routes');
-            var PlaceAutocompleteElement = placesLibrary.PlaceAutocompleteElement;
-            var Route = routesLibrary.Route;
+            RouteClass = routesLibrary.Route;
 
-            var originAutocomplete = new PlaceAutocompleteElement();
-            originAutocomplete.placeholder = 'Buscar punto A';
-            form.querySelector('[data-route-autocomplete="A"]').appendChild(originAutocomplete);
-            bindAutocomplete(originAutocomplete, 'A');
+            var originHost = form.querySelector('[data-route-autocomplete="A"]');
+            var destinationHost = form.querySelector('[data-route-autocomplete="B"]');
+            if (originHost || destinationHost) {
+                var placesLibrary = await google.maps.importLibrary('places');
+                var PlaceAutocompleteElement = placesLibrary.PlaceAutocompleteElement;
 
-            var destinationAutocomplete = new PlaceAutocompleteElement();
-            destinationAutocomplete.placeholder = 'Buscar punto B';
-            form.querySelector('[data-route-autocomplete="B"]').appendChild(destinationAutocomplete);
-            bindAutocomplete(destinationAutocomplete, 'B');
+                if (originHost) {
+                    var originAutocomplete = new PlaceAutocompleteElement();
+                    originAutocomplete.placeholder = 'Buscar punto A';
+                    originHost.appendChild(originAutocomplete);
+                    bindAutocomplete(originAutocomplete, 'A');
+                }
+
+                if (destinationHost) {
+                    var destinationAutocomplete = new PlaceAutocompleteElement();
+                    destinationAutocomplete.placeholder = 'Buscar punto B';
+                    destinationHost.appendChild(destinationAutocomplete);
+                    bindAutocomplete(destinationAutocomplete, 'B');
+                }
+            }
 
             form.querySelectorAll('[data-route-point]').forEach(function (card) {
                 card.addEventListener('click', function () {
@@ -208,6 +280,15 @@
                 });
             });
 
+            form.querySelectorAll('[data-route-input]').forEach(function (input) {
+                input.addEventListener('click', function () {
+                    setActivePoint(input.dataset.routeInput);
+                });
+                input.addEventListener('focus', function () {
+                    setActivePoint(input.dataset.routeInput);
+                });
+            });
+
             map.addListener('click', async function (event) {
                 var target = activePoint;
                 setStatus('Obteniendo dirección del punto ' + target + '...');
@@ -217,55 +298,7 @@
 
             var routeButton = form.querySelector('[data-route-calculate]');
             if (routeButton) {
-                routeButton.addEventListener('click', async function () {
-                    if (!points.A || !points.B) {
-                        setStatus('Marca los puntos A y B con el autocompletado o con clic en el mapa.');
-                        return;
-                    }
-
-                    setStatus('Enrutando A→B→A...');
-
-                    try {
-                        var result = await Route.computeRoutes({
-                            origin: points.A.location,
-                            destination: points.A.location,
-                            intermediates: [{ location: points.B.location }],
-                            travelMode: 'WALKING',
-                            fields: ['path', 'distanceMeters', 'durationMillis', 'viewport']
-                        });
-
-                        if (!result.routes || !result.routes.length) {
-                            setStatus('No se pudo calcular la ruta.');
-                            return;
-                        }
-
-                        var route = result.routes[0];
-                        var path = [];
-
-                        clearRoute();
-                        routePolylines = route.createPolylines();
-                        routePolylines.forEach(function (polyline) {
-                            polyline.setMap(map);
-                            polyline.getPath().forEach(function (latLng) {
-                                path.push([latLng.lat(), latLng.lng()]);
-                            });
-                        });
-
-                        if (route.viewport) {
-                            map.fitBounds(route.viewport);
-                        }
-
-                        var km = (route.distanceMeters / 1000).toFixed(2);
-                        var minutes = Math.max(1, Math.round(route.durationMillis / 60000));
-                        setField('distrut', km);
-                        setField('duracion_min', minutes);
-                        setField('polylinerut', JSON.stringify(path));
-                        setStatus('Ruta A→B→A calculada: ' + km + ' km / ' + minutes + ' min. Ya puedes guardar.');
-                    } catch (error) {
-                        console.error(error);
-                        setStatus('Error al enrutar: ' + (error && error.message ? error.message : 'desconocido'));
-                    }
-                });
+                routeButton.addEventListener('click', calculateRoute);
             }
 
             var initialPath = routeData.polylinerut ? JSON.parse(routeData.polylinerut) : [];
@@ -280,6 +313,7 @@
             && routeData.lat_ini !== '' && routeData.lng_ini !== '') {
             var locationA = new google.maps.LatLng(number(routeData.lat_ini, 4.7110), number(routeData.lng_ini, -74.0721));
             points.A = { location: locationA, address: routeData.direccion_rut || '' };
+            setField('punto_a', routeData.direccion_rut || formatLatLng(locationA));
             updateMarker('A', locationA);
             var labelA = form.querySelector('[data-route-label="A"]');
             if (labelA) {
@@ -291,6 +325,7 @@
             && routeData.lat_fin !== '' && routeData.lng_fin !== '') {
             var locationB = new google.maps.LatLng(number(routeData.lat_fin, 4.7110), number(routeData.lng_fin, -74.0721));
             points.B = { location: locationB, address: routeData.direccion_fin || '' };
+            setField('punto_b', routeData.direccion_fin || formatLatLng(locationB));
             updateMarker('B', locationB);
             var labelB = form.querySelector('[data-route-label="B"]');
             if (labelB) {
