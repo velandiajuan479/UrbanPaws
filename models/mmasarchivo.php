@@ -32,7 +32,7 @@ class mMasArchivo
      * @param array  $extPermitidas  extensiones aceptadas: jpg, png, pdf
      * @return array ['ruta' => string|null, 'error' => string|null, 'subido' => bool]
      */
-    public static function guardar($campo, $prefijo, $extPermitidas = ['jpg', 'png'])
+    public static function guardar($campo, $prefijo, $extPermitidas = ['jpg', 'png'], $carpeta = self::CARPETA_REL)
     {
         $res = ['ruta' => NULL, 'error' => NULL, 'subido' => FALSE];
 
@@ -108,13 +108,13 @@ class mMasArchivo
             }
         }
 
-        if (!self::asegurarCarpeta()) {
+        if (!self::asegurarCarpeta($carpeta)) {
             $res['error'] = "No se pudo preparar la carpeta de archivos del servidor.";
             return $res;
         }
 
         $nombre = $prefijo . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
-        $abs    = self::raizApp() . '/' . self::CARPETA_REL . '/' . $nombre;
+        $abs    = self::raizApp() . '/' . $carpeta . '/' . $nombre;
 
         // La carpeta puede existir y aun así no ser escribible por el usuario
         // con el que corre Apache/PHP (por ejemplo, daemon en XAMPP).
@@ -131,7 +131,7 @@ class mMasArchivo
         }
         @chmod($abs, 0644);
 
-        $res['ruta']   = self::CARPETA_REL . '/' . $nombre;
+        $res['ruta']   = $carpeta . '/' . $nombre;
         $res['subido'] = TRUE;
         return $res;
     }
@@ -215,10 +215,10 @@ class mMasArchivo
     }
 
     /** Crea uploads/ y uploads/mascotas/ con permisos restrictivos y el .htaccess de protección */
-    private static function asegurarCarpeta()
+    private static function asegurarCarpeta($carpeta = self::CARPETA_REL)
     {
         $dirUploads = self::raizApp() . '/uploads';
-        $dirMasc    = self::raizApp() . '/' . self::CARPETA_REL;
+        $dirMasc    = self::raizApp() . '/' . $carpeta;
 
         if (!is_dir($dirUploads)) {
             @mkdir($dirUploads, 0755, TRUE);
