@@ -75,6 +75,11 @@ if ($cliId > 0) {
         <span class="eyebrow">Tu espacio UrbanPaws</span>
         <h1 id="client-welcome">Hola, <?= htmlspecialchars($cliNombre, ENT_QUOTES, 'UTF-8') ?>.</h1>
         <p>Todo el cuidado de tu mascota, en un lugar claro y cercano.</p>
+        <?php if (function_exists('up_puede_ver') && up_puede_ver(33)) { ?>
+            <a class="btn btn-accent mt-3" href="home.php?pg=33">
+                <i class="fa-solid fa-person-walking-arrow-right" aria-hidden="true"></i> Quiero ser paseador
+            </a>
+        <?php } ?>
         <div class="d-flex flex-wrap gap-3 mt-4">
             <span class="text-muted"><i class="fa-solid fa-user-shield me-2" aria-hidden="true" style="color:var(--brand-primary);"></i><?= htmlspecialchars($cliRol, ENT_QUOTES, 'UTF-8') ?></span>
             <span class="text-muted"><i class="fa-regular fa-calendar me-2" aria-hidden="true" style="color:var(--brand-primary);"></i><?= date('d/m/Y') ?></span>
