@@ -448,6 +448,7 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, idmod
 (5,  'Usuarios',                  'Usuarios',      '1', 'fa-solid fa-users',            'home.php?pg=5',  2, 50,  'Vista vusulisusu.php (listado de usuarios)'),
 (6,  'Validacion de paseadores',  'Validacion',    '1', 'fa-solid fa-user-check',       'home.php?pg=6',  2, 60,  'Vista vusuval.php (aprobar/rechazar paseadores)'),
 (7,  'Datos personales',          'Datos per.',    '1', 'fa-solid fa-address-card',     'home.php?pg=7',  2, 70,  'Vista vusudatper.php'),
+(33, 'Quiero ser paseador',       'Quiero ser paseador', '1', 'fa-solid fa-person-walking-arrow-right', 'home.php?pg=33', 2, 80, 'Vista vusuquiero.php (cliente envia certificado de antecedentes)'),
 -- Modulo 3: Mascotas
 (9,  'Mascotas',                  'Mascotas',      '1', 'fa-solid fa-paw',              'home.php?pg=9',  3, 90,  'Vista vmasmas.php'),
 (10, 'Duenos de mascotas',        'Duenos',        '0', 'fa-solid fa-users',            'home.php?pg=10', 3, 100, 'Vista en preparacion'),
@@ -477,6 +478,7 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, idmod
 UPDATE pagina SET mostpag = '1', descpag = 'Vista vserrutps.php' WHERE idpag = 12;
 UPDATE pagina SET mostpag = '1', titpag = 'Mis servicios', nompag = 'Mis servicios', descpag = 'Vista vsersercl.php' WHERE idpag = 15;
 UPDATE pagina SET mostpag = '1', titpag = 'Multas', nompag = 'Multas', icopag = 'fa-solid fa-triangle-exclamation', descpag = 'Vista vsersercladm.php' WHERE idpag = 16;
+UPDATE pagina SET mostpag = '1' WHERE idpag IN (6, 33);
 
 -- ---- 8.8 Paginas visibles por perfil ---------------------------------
 -- Admin (3): todas
@@ -486,7 +488,7 @@ SELECT idpag, 3 FROM pagina;
 -- Cliente (2)
 INSERT IGNORE INTO pagxper (idpag, idperf)
 SELECT idpag, 2 FROM pagina
-WHERE idpag IN (1,4,7,9,11,13,14,15,17,18,19,20);
+WHERE idpag IN (1,4,7,9,11,13,14,15,17,18,19,20,33);
 
 -- Paseador (1)
 INSERT IGNORE INTO pagxper (idpag, idperf)

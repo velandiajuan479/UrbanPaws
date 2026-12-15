@@ -186,7 +186,7 @@ class mUsuPerm
     public function dashboard()
     {
         if ($this->esAdmin()) {
-            return 2;
+            return 1;
         }
         if ($this->esPaseador()) {
             return 3;
