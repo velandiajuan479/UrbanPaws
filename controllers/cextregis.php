@@ -1,9 +1,5 @@
 <?php
     require_once(__DIR__ . "/../models/mextregis.php");
-    require_once __DIR__ . '/../vendor/autoload.php';
-    use PHPMailer\PHPMailer\PHPMailer;
-    use PHPMailer\PHPMailer\Exception;
-    use PHPMailer\PHPMailer\SMTP;
 
     $prinom   = isset($_POST["prinom"]) ? $_POST["prinom"] : "NULL";
     $seconom  = isset($_POST["seconom"]) ? $_POST["seconom"] : "";
