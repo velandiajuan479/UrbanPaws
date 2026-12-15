@@ -14,6 +14,8 @@
     // Reemplaza por tu correo Gmail y tu Contraseña de Aplicación (16 caracteres).
     $smtpUser = 'ur6anpaws@gmail.com';
     $smtpPass = 'nqiyldbzkwerlpf';
+    $smtpUser = 'ur6anpaws@gmail.com';
+    $smtpPass =     'nqiyldbzkwerlpff';
     // ===============================================================
 
     $emailu = isset($_POST["emailu"]) && is_string($_POST["emailu"]) ? trim($_POST["emailu"]) : "";
