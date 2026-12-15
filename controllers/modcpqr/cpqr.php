@@ -19,7 +19,8 @@ if (!$mpqr->tienePerfil($iduser, ['Cliente', 'Paseador'])) {
     exit;
 }
 
-$tiposPqr = ['Peticion', 'Queja', 'Reclamo', 'Sugerencia', 'Felicitacion'];
+$tiposPqr = $mpqr->getTiposPqr();
+$tiposPqrNombres = array_column($tiposPqr, 'codval');
 $flashKey = 'pqr_flash';
 
 $flash    = isset($_SESSION[$flashKey]) && is_array($_SESSION[$flashKey]) ? $_SESSION[$flashKey] : ['ok' => '', 'err' => ''];
@@ -44,7 +45,7 @@ if ($ope === 'save') {
         $tippqr  = trim((string) (isset($_POST['tippqr']) ? $_POST['tippqr'] : ''));
         $descpqr = trim((string) (isset($_POST['descpqr']) ? $_POST['descpqr'] : ''));
 
-        if (!in_array($tippqr, $tiposPqr, true)) {
+        if (!in_array($tippqr, $tiposPqrNombres, true)) {
             $msgErr = 'Selecciona un tipo de PQRSF válido.';
         } elseif (strlen($descpqr) < 10 || strlen($descpqr) > 2000) {
             $msgErr = 'La descripción debe tener entre 10 y 2000 caracteres.';
