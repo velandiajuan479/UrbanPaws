@@ -126,4 +126,21 @@ class mPqr
     {
         return $this->tienePerfil($iduser, ['Admin']);
     }
+
+    public function getTiposPqr()
+    {
+        try {
+            $sql = "SELECT codval, paraval, estaval FROM valor WHERE iddom = (SELECT iddom FROM dominio WHERE nomdom = 'Tipo PQRSF') AND estaval = '1' ORDER BY codval";
+
+            $modelo   = new Conexion();
+            $conexion = $modelo->get_conexion();
+            $result   = $conexion->prepare($sql);
+            $result->execute();
+
+            return $result->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Exception $e) {
+            error_log("Error al consultar tipos PQRSF: " . $e->getMessage());
+            return [];
+        }
+    }
 }

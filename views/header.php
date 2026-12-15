@@ -93,16 +93,23 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                 <?php if ($puedeVerPqrs) { ?>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle <?= $pqrsActive ? 'is-active' : '' ?>" href="#pqrs-menu" data-bs-toggle="dropdown" role="button" aria-expanded="false">
-                        <i class="fa-solid fa-comments" aria-hidden="true"></i>PQRS
+                        <i class="fa-solid fa-comments" aria-hidden="true"></i>
+                        <?php if ($esAdminHeader): ?>
+                             PQRSF
+                        <?php else: ?>
+                             PQRSF
+                        <?php endif; ?>
                     </a>
                     <ul class="dropdown-menu" id="pqrs-menu">
                         <li><span class="dropdown-header">Radicación y seguimiento</span></li>
-                        <?php if ($tieneAcceso(21)) { ?>
+                        <?php if (!$esAdminHeader && $tieneAcceso(21)): ?>
                             <li><a class="dropdown-item" href="home.php?pg=21"><i class="fa-solid fa-message" aria-hidden="true"></i>Radicar PQRSF</a></li>
-                        <?php } ?>
-                        <?php if ($tieneAcceso(22)) { ?>
-                            <li><a class="dropdown-item" href="home.php?pg=22"><i class="fa-solid fa-inbox" aria-hidden="true"></i>PQRFS</a></li>
-                        <?php } ?>
+                        <?php endif; ?>
+                        <?php if ($esAdminHeader && $tieneAcceso(22)): ?>
+                            <li><a class="dropdown-item" href="home.php?pg=22"><i class="fa-solid fa-inbox" aria-hidden="true"></i>Listado PQRSF</a></li>
+                        <?php elseif (!$esAdminHeader && $tieneAcceso(22)): ?>
+                            <li><a class="dropdown-item" href="home.php?pg=22"><i class="fa-solid fa-inbox" aria-hidden="true"></i>Listado PQRSF</a></li>
+                        <?php endif; ?>
                     </ul>
                 </li>
                 <?php } ?>
@@ -231,12 +238,14 @@ $puedeRadicarHeader = strpos($nomPerfHeader, 'cliente') !== false || strpos($nom
                 <li>
                     <details <?= $pqrsActive ? 'open' : '' ?>>
                         <summary class="mobile-caption">PQRS</summary>
-                        <?php if ($tieneAcceso(21)) { ?>
+                        <?php if (!$esAdminHeader && $tieneAcceso(21)): ?>
                             <a class="nav-link <?= $currentPg === 21 ? 'is-active' : '' ?>" href="home.php?pg=21"><i class="fa-solid fa-message" aria-hidden="true"></i>Radicar PQRSF</a>
-                        <?php } ?>
-                        <?php if ($tieneAcceso(22)) { ?>
-                            <a class="nav-link <?= $currentPg === 22 ? 'is-active' : '' ?>" href="home.php?pg=22"><i class="fa-solid fa-inbox" aria-hidden="true"></i>PQRFS</a>
-                        <?php } ?>
+                        <?php endif; ?>
+                        <?php if ($esAdminHeader && $tieneAcceso(22)): ?>
+                            <a class="nav-link <?= $currentPg === 22 ? 'is-active' : '' ?>" href="home.php?pg=22"><i class="fa-solid fa-inbox" aria-hidden="true"></i>Listado PQRSF</a>
+                        <?php elseif (!$esAdminHeader && $tieneAcceso(22)): ?>
+                            <a class="nav-link <?= $currentPg === 22 ? 'is-active' : '' ?>" href="home.php?pg=22"><i class="fa-solid fa-inbox" aria-hidden="true"></i>Listado PQRSF</a>
+                        <?php endif; ?>
                     </details>
                 </li>
                 <?php } ?>
