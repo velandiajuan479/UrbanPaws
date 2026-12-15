@@ -8,7 +8,10 @@
 #  bloquea la ejecucion de scripts dentro de uploads/.
 /uploads/*
 !/uploads/.htaccess
+!/uploads/antecedentes/
 !/uploads/mascotas/
+/uploads/antecedentes/*
+!/uploads/antecedentes/.gitkeep
 /uploads/mascotas/*
 !/uploads/mascotas/.gitkeep
 

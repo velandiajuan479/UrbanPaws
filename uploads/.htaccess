@@ -13,7 +13,7 @@
 </IfModule>
 
 # 2) Desvincular cualquier interprete de la zona de este directorio
-RemoveHandler .pen mascotas cual es la mejor manera de subir fotos de la mascota y el carnet de vacunas en jpg, png o pdf? nesecitaria un paquete de composer?hp .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .shtml .asp .aspx
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .shtml .asp .aspx
 RemoveType   .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .shtml .asp .aspx
 SetHandler none
 
