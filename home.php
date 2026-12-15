@@ -53,10 +53,20 @@ $consultaPaginasMenu->execute([':nommod' => 'Configuración']);
 $paginasMenuConfiguracion = $consultaPaginasMenu->fetchAll(PDO::FETCH_ASSOC);
 
 // El enrutado respeta la matriz pagxper administrada en pg=2.
-// pg=1 es el inicio del rol: Admin -> pg=2, Paseador -> pg=3, Cliente -> pg=1.
+// pg=1 es el inicio del rol: Admin -> hub admin, Paseador -> panel paseador, Cliente -> inicio cliente.
 $permisosPagina = up_permisos();
 $paginaPermitida = $permisosPagina->puedeVer($pg);
-$viewKey = $pg === 1 ? $permisosPagina->dashboard() : $pg;
+if ($pg === 1) {
+    if ($permisosPagina->esAdmin()) {
+        $viewKey = 2;
+    } elseif ($permisosPagina->esPaseador()) {
+        $viewKey = 3;
+    } else {
+        $viewKey = 1;
+    }
+} else {
+    $viewKey = $pg;
+}
 $viewArchivo = isset($pageViews[$viewKey]) ? __DIR__ . '/views/' . $pageViews[$viewKey] : NULL;
 $viewValida = $viewArchivo !== NULL && is_file($viewArchivo);
 $needsMap = $paginaPermitida && $viewValida && in_array($pg, [11, 12, 13], true);

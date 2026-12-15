@@ -16,42 +16,139 @@
     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($msgErr, ENT_QUOTES, 'UTF-8') ?></div>
 <?php } ?>
 
-<section class="mt-4" aria-labelledby="admin-accesos">
-    <h5 class="section-title" id="admin-accesos">
-        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
-        Accesos rápidos
-    </h5>
-    <div class="dashboard-grid">
-        <?php if (up_puede_ver(7)) { ?>
-            <a href="home.php?pg=7&amp;iduser=<?= (int) ($_SESSION['iduser'] ?? 0) ?>" class="card dashboard-card">
-                <span class="tile-icon"><i class="fa-solid fa-address-card" aria-hidden="true"></i></span>
-                <h2>Mis datos</h2>
-                <p>Actualiza tu información de contacto y mantén tus datos al día.</p>
-                <span class="tile-action">Editar información <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-            </a>
-        <?php } ?>
-        <?php if (up_puede_ver(2)) { ?>
-            <a href="home.php?pg=2" class="card dashboard-card">
-                <span class="tile-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
-                <h2>Mi perfil</h2>
-                <p>Consulta y edita los datos de tu perfil de administrador.</p>
-                <span class="tile-action">Abrir perfil <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-            </a>
-        <?php } ?>
-        <?php if (up_puede_ver(23)) { ?>
-            <a href="home.php?pg=23" class="card dashboard-card">
-                <span class="tile-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
-                <h2>Administradores</h2>
-                <p>Gestiona los usuarios del sistema.</p>
-                <span class="tile-action">Ver administradores <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-            </a>
-        <?php } ?>
-    </div>
-</section>
+    <?php if ($mostrarHub) { ?>
+        <?php
+        $pendientesPaseadores = 0;
+        $totalUsuarios = is_array($datAll ?? null) ? count($datAll) : 0;
+        $totalPerfiles = is_array($datPerf ?? null) ? count($datPerf) : 0;
+        $totalPaginas = is_array($datPag ?? null) ? count($datPag) : 0;
+        if (is_array($datAll ?? null)) {
+            foreach ($datAll as $u) {
+                $rolesU = strtolower((string) ($u['nomperf'] ?? ''));
+                if ((int) ($u['estusr'] ?? -1) === 0 && strpos($rolesU, 'paseador') !== false) {
+                    $pendientesPaseadores++;
+                }
+            }
+        }
+        ?>
 
-<?php if (up_puede_ver(22)) { ?><a href="home.php?pg=22" class="btn btn-outline-primary mb-3">
-    <i class="fa-solid fa-inbox" aria-hidden="true"></i> Abrir PQRFS
-</a><?php } ?>
+        <section class="admin-section" aria-labelledby="admin-notif-title">
+            <div class="admin-section-head">
+                <div>
+                    <h2 class="section-title" id="admin-notif-title">
+                        <i class="fa-solid fa-bell"></i>
+                        Notificaciones
+                    </h2>
+                    <p>Un resumen rápido de lo que requiere tu atención.</p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card card-form mb-0 h-100 p-3">
+                        <div class="d-flex align-items-start justify-content-between gap-3">
+                            <div>
+                                <span class="eyebrow">Paseadores</span>
+                                <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.9rem;line-height:1;color:var(--brand-dark);font-weight:800;">
+                                    <?= (int) $pendientesPaseadores ?>
+                                </div>
+                                <p class="mb-0 mt-2">pendiente(s) por validar</p>
+                            </div>
+                            <span class="tile-icon" style="display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:#f5e9df;color:var(--brand-accent);margin-bottom:0;flex:0 0 42px;">
+                                <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div class="mt-3">
+                            <?php if ($pendientesPaseadores > 0) { ?>
+                                <span class="badge bg-warning text-dark">Requiere atención</span>
+                                <a href="home.php?pg=6" class="btn btn-sm btn-outline ms-2">Revisar</a>
+                            <?php } else { ?>
+                                <span class="badge bg-success">Sin pendientes</span>
+                            <?php } ?>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card card-form mb-0 h-100 p-3">
+                        <div class="d-flex align-items-start justify-content-between gap-3">
+                            <div>
+                                <span class="eyebrow">Usuarios</span>
+                                <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.9rem;line-height:1;color:var(--brand-dark);font-weight:800;">
+                                    <?= (int) $totalUsuarios ?>
+                                </div>
+                                <p class="mb-0 mt-2">usuario(s) registrados</p>
+                            </div>
+                            <span class="tile-icon" style="display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:#e7eee4;color:var(--brand-primary);margin-bottom:0;flex:0 0 42px;">
+                                <i class="fa-solid fa-users" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-muted small">Cuentas en el sistema</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card card-form mb-0 h-100 p-3">
+                        <div class="d-flex align-items-start justify-content-between gap-3">
+                            <div>
+                                <span class="eyebrow">Configuración</span>
+                                <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.9rem;line-height:1;color:var(--brand-dark);font-weight:800;">
+                                    <?= (int) $totalPerfiles ?> <small class="text-muted" style="font-size:.9rem;font-weight:700;">perfiles</small>
+                                </div>
+                                <p class="mb-0 mt-2"><?= (int) $totalPaginas ?> página(s) disponibles</p>
+                            </div>
+                            <span class="tile-icon" style="display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:#e7eee4;color:var(--brand-primary);margin-bottom:0;flex:0 0 42px;">
+                                <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-muted small">Perfiles y permisos del sistema</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-quick admin-section" aria-labelledby="admin-quick-title">
+            <div class="admin-section-head">
+                <div>
+                    <h2 class="section-title" id="admin-quick-title">
+                        <i class="fa-solid fa-bolt"></i>
+                        Accesos rápidos
+                    </h2>
+                    <p>Las gestiones más frecuentes. Los demás servicios están disponibles en el menú superior.</p>
+                </div>
+            </div>
+
+            <div class="admin-quick-grid" aria-label="Accesos rápidos de administración">
+                <a href="home.php?pg=6" class="card dashboard-card admin-quick-card">
+                    <span class="tile-icon"><i class="fa-solid fa-user-check" aria-hidden="true"></i></span>
+                    <h2>Validar paseadores</h2>
+                    <p>Revisa solicitudes pendientes.</p>
+                    <span class="tile-action">Abrir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+                <a href="home.php?pg=2#admin-usuarios" class="card dashboard-card admin-quick-card">
+                    <span class="tile-icon"><i class="fa-solid fa-users-gear" aria-hidden="true"></i></span>
+                    <h2>Administrar usuarios</h2>
+                    <p>Crear, editar, listar y gestionar cuentas.</p>
+                    <span class="tile-action">Abrir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+                <a href="home.php?pg=2#admin-permisos" class="card dashboard-card admin-quick-card">
+                    <span class="tile-icon"><i class="fa-solid fa-table-cells" aria-hidden="true"></i></span>
+                    <h2>Permisos por perfil</h2>
+                    <p>Define qué páginas ve cada rol.</p>
+                    <span class="tile-action">Abrir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+                <a href="home.php?pg=8" class="card dashboard-card admin-quick-card">
+                    <span class="tile-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+                    <h2>Ubicaciones</h2>
+                    <p>Gestiona zonas y ubicaciones.</p>
+                    <span class="tile-action">Abrir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+            </div>
+        </section>
 
 <!-- ============== FORMULARIO USUARIO ============== -->
 <div class="card card-form p-4">
