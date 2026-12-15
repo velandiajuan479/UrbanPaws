@@ -11,7 +11,7 @@
     }
 
     // ================== CONFIGURACIÓN SMTP (GMAIL) ==================
-    // Reemplaza por tu correo Gmail y tu Contraseña de Aplicación (16 caracteres).
+    //correo Gmail y Contraseña de Aplicación
     $smtpUser = 'ur6anpaws@gmail.com';
     $smtpPass = 'nqiyldbzkwerlpff';
     // ===============================================================
