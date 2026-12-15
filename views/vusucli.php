@@ -114,8 +114,8 @@ if ($cliId > 0) {
                 <div class="mt-3 d-flex align-items-center gap-2 flex-wrap">
                     <?php if ($paseosPendientes > 0) { ?>
                         <span class="badge bg-warning text-dark">En espera</span>
-                        <?php if (function_exists('up_puede_ver') && up_puede_ver(14)) { ?>
-                            <a href="home.php?pg=14" class="btn btn-sm btn-primary">Ver paseos</a>
+                        <?php if (function_exists('up_puede_ver') && (up_puede_ver(15) || up_puede_ver(14))) { ?>
+                            <a href="home.php?pg=<?= up_puede_ver(15) ? 15 : 14 ?>" class="btn btn-sm btn-primary">Ver paseos</a>
                         <?php } ?>
                     <?php } else { ?>
                         <span class="badge bg-success">Todo al día</span>
@@ -183,8 +183,8 @@ if ($cliId > 0) {
     </div>
 
     <div class="dashboard-grid">
-        <?php if (function_exists('up_puede_ver') && up_puede_ver(14)) { ?>
-            <a href="home.php?pg=14" class="card dashboard-card">
+        <?php if (function_exists('up_puede_ver') && up_puede_ver(15)) { ?>
+            <a href="home.php?pg=15" class="card dashboard-card">
                 <span class="tile-icon"><i class="fa-solid fa-person-walking" aria-hidden="true"></i></span>
                 <h2>Mis paseos</h2>
                 <p>
@@ -194,7 +194,21 @@ if ($cliId > 0) {
                         Revisa las solicitudes y el estado de los paseos agendados.
                     <?php } ?>
                 </p>
-                <span class="tile-action">Ver paseos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <span class="tile-action">Ver mis paseos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        <?php } elseif (function_exists('up_puede_ver') && up_puede_ver(11)) { ?>
+            <a href="home.php?pg=11" class="card dashboard-card">
+                <span class="tile-icon"><i class="fa-solid fa-route" aria-hidden="true"></i></span>
+                <h2>Rutas</h2>
+                <p>Explora las rutas y horarios disponibles para compartir un paseo.</p>
+                <span class="tile-action">Explorar rutas <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        <?php } elseif (function_exists('up_puede_ver') && up_puede_ver(9)) { ?>
+            <a href="home.php?pg=9" class="card dashboard-card">
+                <span class="tile-icon"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
+                <h2>Mis mascotas</h2>
+                <p>Consulta y actualiza la información y cuidado de tus mascotas.</p>
+                <span class="tile-action">Ver mascotas <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </a>
         <?php } ?>
     </div>
