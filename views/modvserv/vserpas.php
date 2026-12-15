@@ -1,11 +1,11 @@
 <?php require_once __DIR__ . '/../../controllers/modcserv/cserpas.php'; ?>
 
 <?php
-$fechaVal = $form['fecha'] ?? date('Y-m-d', strtotime('+2 days'));
+$fechaVal = $form['fecha'] ?? date('Y-m-d', strtotime('+1 day'));
 $horaInicioVal = $form['hora_inicio'] ?? ($dtRut['horaini_fmt'] ?? '');
 $horaFinVal = $form['hora_fin'] ?? ($dtRut['horafin_fmt'] ?? '');
 $idmascVal = $form['idmasc'] ?? '';
-$servtipoVal = $form['servtipo'] ?? 'Individual';
+$servtipoVal = $form['servtipo'] ?? ($dtRut['servtipo'] ?? 'Individual');
 $descservVal = $form['descserv'] ?? '';
 $mapTitulo = 'Ubicación de la ruta';
 $mapDireccion = $dtRut['direccion_rut'] ?? '';

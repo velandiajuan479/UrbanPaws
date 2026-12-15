@@ -9,10 +9,6 @@
     <div class="welcome-art" aria-hidden="true"><i class="fa-solid fa-person-walking"></i></div>
 </section>
 
-<?php if (!empty($errorPas)) { ?>
-    <div class="alert alert-warning" role="alert"><?= htmlspecialchars($errorPas, ENT_QUOTES, 'UTF-8') ?></div>
-<?php } ?>
-
 <section class="mt-4" aria-labelledby="pas-accesos">
     <h5 class="section-title" id="pas-accesos">
         <i class="fa-solid fa-bolt" aria-hidden="true"></i>

@@ -28,8 +28,10 @@ SET NAMES utf8mb4;
 CREATE TABLE IF NOT EXISTS ubicacion(
     idubi   BIGINT PRIMARY KEY AUTO_INCREMENT,
     nomubi  VARCHAR(35),
-    depaubi VARCHAR(20)
-);
+    depaubi VARCHAR(20),
+    latubi  DECIMAL(10,7) NULL,
+    lngubi  DECIMAL(10,7) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS dominio(
     iddom  BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -201,11 +203,20 @@ CREATE TABLE IF NOT EXISTS ruta(
     iduser         BIGINT,                 -- paseador dueño de la ruta
     direccion_rut  VARCHAR(255) NULL,
     referencia_rut VARCHAR(255) NULL,
+    lat_ini        DECIMAL(10,7) NULL,
+    lng_ini        DECIMAL(10,7) NULL,
+    lat_fin        DECIMAL(10,7) NULL,
+    lng_fin        DECIMAL(10,7) NULL,
+    direccion_fin  VARCHAR(255) NULL,
+    referencia_fin VARCHAR(255) NULL,
+    polylinerut    LONGTEXT NULL,
+    duracion_min   INT NULL,
     idubi          BIGINT NULL,
     estarut        BIGINT NOT NULL DEFAULT 1,
     horaini        TIME NULL,
     horafin        TIME NULL,
     precioini      DECIMAL(10,2) NOT NULL DEFAULT 0,
+    servtipo       VARCHAR(50) NOT NULL DEFAULT 'Individual',
     KEY idx_ruta_ubi (idubi),
     KEY idx_ruta_user_est (iduser, estarut),
     FOREIGN KEY (iduser) REFERENCES usuario(iduser),
@@ -332,8 +343,11 @@ CREATE TABLE IF NOT EXISTS certificado_antecedentes (
 -- =====================================================================
 
 -- ---- 8.1 Ubicacion ---------------------------------------------------
-INSERT IGNORE INTO ubicacion (idubi, nomubi, depaubi) VALUES
-(9001, 'Chapinero', 'Bogota');
+INSERT IGNORE INTO ubicacion (idubi, nomubi, depaubi, latubi, lngubi) VALUES
+(9001, 'Chapinero', 'Bogota', 4.6486000, -74.0628000);
+
+UPDATE ubicacion SET latubi = 4.6486000, lngubi = -74.0628000
+WHERE idubi = 9001 AND (latubi IS NULL OR lngubi IS NULL);
 
 -- ---- 8.2 Dominios ----------------------------------------------------
 INSERT IGNORE INTO dominio (iddom, nomdom, actdom) VALUES
@@ -442,8 +456,8 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, idmod
 (12, 'Listado de rutas',          'List. rutas',   '1', 'fa-solid fa-list',             'home.php?pg=12', 4, 120, 'Vista vserrutps.php'),
 (13, 'Agendar paseo',             'Agendar',       '1', 'fa-solid fa-person-walking',   'home.php?pg=13', 4, 130, 'Vista vserpas.php'),
 (14, 'Solicitudes de paseo',      'Solicitudes',   '1', 'fa-solid fa-list-check',       'home.php?pg=14', 4, 140, 'Vista vserserps.php'),
-(15, 'Servicios',                 'Servicios',     '1', 'fa-solid fa-concierge-bell',   'home.php?pg=15', 4, 150, 'Vista vsersercl.php'),
-(16, 'Reporte de servicios',      'Rep. serv.',    '0', 'fa-solid fa-chart-column',     'home.php?pg=16', 4, 160, 'Vista en preparacion'),
+(15, 'Mis servicios',             'Mis servicios', '1', 'fa-solid fa-concierge-bell',   'home.php?pg=15', 4, 150, 'Vista vsersercl.php'),
+(16, 'Multas',                    'Multas',        '1', 'fa-solid fa-triangle-exclamation','home.php?pg=16', 4, 160, 'Vista vsersercladm.php'),
 -- Modulo 5: Facturacion
 (17, 'Nueva factura',             'Nueva fact.',   '1', 'fa-solid fa-file-circle-plus', 'home.php?pg=17', 5, 170, 'Vista vfacfac.php'),
 (18, 'Detalle de factura',        'Detalle fact.', '1', 'fa-solid fa-list',             'home.php?pg=18', 5, 180, 'Vista vfatdatfac.php'),
@@ -458,168 +472,12 @@ INSERT IGNORE INTO pagina (idpag, titpag, nompag, mostpag, icopag, rutpag, idmod
 (24, 'Modulos',                   'Modulos',       '1', 'fa-solid fa-cubes',            'home.php?pg=24', 7, 240, 'Vista vcofmod.php'),
 (25, 'Configuracion del sistema', 'Config.',       '1', 'fa-solid fa-gear',             'home.php?pg=25', 7, 250, 'Vista vcofcof.php'),
 (26, 'Dominios',                  'Dominios',      '1', 'fa-solid fa-tags',             'home.php?pg=26', 7, 260, 'Vista vcofdom.php'),
-(27, 'Valores',                   'Valores',       '1', 'fa-solid fa-list-ol',          'home.php?pg=27', 7, 270, 'Vista vcofval.php'),
-(32, 'Razas de mascotas',         'Razas de mascotas', '1', 'fa-solid fa-paw',               'home.php?pg=32', 7, 280, 'Vista vcofraz.php');
+(27, 'Valores',                   'Valores',       '1', 'fa-solid fa-list-ol',          'home.php?pg=27', 7, 270, 'Vista vcofval.php');
 
-INSERT IGNORE INTO `raza_mascota` (`idraz`, `nomraz`, `actraz`) VALUES
-(100, 'Affenpinscher', 1),
-(101, 'Airedale Terrier', 1),
-(102, 'Akita Inu', 1),
-(103, 'Akita Americano', 1),
-(104, 'Alano Espanol', 1),
-(105, 'Alaskan Malamute', 1),
-(106, 'American Staffordshire Terrier', 1),
-(107, 'Basenji', 1),
-(108, 'Basset Hound', 1),
-(109, 'Beagle', 1),
-(110, 'Beauceron', 1),
-(111, 'Bearded Collie', 1),
-(112, 'Bichon Frise', 1),
-(113, 'Bichon Habanero', 1),
-(114, 'Bichon Maltes', 1),
-(115, 'Bloodhound', 1),
-(116, 'Border Collie', 1),
-(117, 'Border Terrier', 1),
-(118, 'Borzoi', 1),
-(119, 'Boston Terrier', 1),
-(120, 'Boxer', 1),
-(121, 'Boyero de Berna', 1),
-(122, 'Braco Aleman', 1),
-(123, 'Braco de Weimar', 1),
-(124, 'Bulldog Americano', 1),
-(125, 'Bulldog Frances', 1),
-(126, 'Bulldog Ingles', 1),
-(127, 'Bull Terrier', 1),
-(128, 'Bullmastiff', 1),
-(129, 'Cairn Terrier', 1),
-(130, 'Caniche', 1),
-(131, 'Cane Corso', 1),
-(132, 'Cavalier King Charles Spaniel', 1),
-(133, 'Chesapeake Bay Retriever', 1),
-(134, 'Chihuahua', 1),
-(135, 'Chin Japones', 1),
-(136, 'Chow Chow', 1),
-(137, 'Cocker Spaniel Americano', 1),
-(138, 'Cocker Spaniel Ingles', 1),
-(139, 'Collie', 1),
-(140, 'Coton de Tulear', 1),
-(141, 'Curly-Coated Retriever', 1),
-(142, 'Dalmata', 1),
-(143, 'Dandie Dinmont Terrier', 1),
-(144, 'Dobermann', 1),
-(145, 'Dogo Argentino', 1),
-(146, 'Dogo Canario', 1),
-(147, 'Dogo de Burdeos', 1),
-(148, 'Elkhound Noruego', 1),
-(149, 'Eurasier', 1),
-(150, 'Fila Brasileiro', 1),
-(151, 'Flat-Coated Retriever', 1),
-(152, 'Fox Terrier', 1),
-(153, 'Galgo Espanol', 1),
-(154, 'Galgo Italiano', 1),
-(155, 'Golden Retriever', 1),
-(156, 'Goldendoodle', 1),
-(157, 'Gran Danes', 1),
-(158, 'Gran Pirineo', 1),
-(159, 'Greyhound', 1),
-(160, 'Grifon de Bruselas', 1),
-(161, 'Havanes', 1),
-(162, 'Hovawart', 1),
-(163, 'Husky Siberiano', 1),
-(164, 'Jack Russell Terrier', 1),
-(165, 'Keeshond', 1),
-(166, 'Komondor', 1),
-(167, 'Kuvasz', 1),
-(168, 'Labradoodle', 1),
-(169, 'Labrador Retriever', 1),
-(170, 'Landseer', 1),
-(171, 'Leonberger', 1),
-(172, 'Lhasa Apso', 1),
-(173, 'Lowchen', 1),
-(174, 'Mastin Espanol', 1),
-(175, 'Mastin Ingles', 1),
-(176, 'Mastin Napolitano', 1),
-(177, 'Mastin Tibetano', 1),
-(178, 'Mestizo', 1),
-(179, 'Mudi', 1),
-(180, 'Nova Scotia Duck Tolling Retriever', 1),
-(181, 'Papillon', 1),
-(182, 'Pastor Aleman', 1),
-(183, 'Pastor Anatolio', 1),
-(184, 'Pastor Australiano', 1),
-(185, 'Pastor Belga Groenendael', 1),
-(186, 'Pastor Belga Laekenois', 1),
-(187, 'Pastor Belga Malinois', 1),
-(188, 'Pastor Belga Tervuren', 1),
-(189, 'Pastor Bergamasco', 1),
-(190, 'Pastor Blanco Suizo', 1),
-(191, 'Pastor Briard', 1),
-(192, 'Pastor Catalan', 1),
-(193, 'Pastor Caucasico', 1),
-(194, 'Pastor de Asia Central', 1),
-(195, 'Pastor de los Pirineos', 1),
-(196, 'Pastor de Shetland', 1),
-(197, 'Pastor Holandes', 1),
-(198, 'Pastor Ingles Antiguo', 1),
-(199, 'Pastor Maremmano', 1),
-(200, 'Pekines', 1),
-(201, 'Perro Crestado Chino', 1),
-(202, 'Perro de Agua Espanol', 1),
-(203, 'Perro de Agua Irlandes', 1),
-(204, 'Perro de Agua Portugues', 1),
-(205, 'Perro de Presa Canario', 1),
-(206, 'Perro Lobo Checoslovaco', 1),
-(207, 'Perro Lobo de Saarloos', 1),
-(208, 'Perro sin Pelo del Peru', 1),
-(209, 'Perro sin Pelo Mexicano Xoloitzcuintle', 1),
-(210, 'Petit Basset Griffon Vendeen', 1),
-(211, 'Pharaoh Hound', 1),
-(212, 'Pinscher Aleman', 1),
-(213, 'Pinscher Miniatura', 1),
-(214, 'Pit Bull Terrier Americano', 1),
-(215, 'Podenco Canario', 1),
-(216, 'Podenco Ibicenco', 1),
-(217, 'Pointer Ingles', 1),
-(218, 'Pomerania', 1),
-(219, 'Presa Mallorquin', 1),
-(220, 'Pug Carlino', 1),
-(221, 'Puli', 1),
-(222, 'Pumi', 1),
-(223, 'Rhodesian Ridgeback', 1),
-(224, 'Rottweiler', 1),
-(225, 'Sabueso Espanol', 1),
-(226, 'Saluki', 1),
-(227, 'Samoyedo', 1),
-(228, 'San Bernardo', 1),
-(229, 'Schipperke', 1),
-(230, 'Schnauzer Estandar', 1),
-(231, 'Schnauzer Gigante', 1),
-(232, 'Schnauzer Miniatura', 1),
-(233, 'Setter Gordon', 1),
-(234, 'Setter Ingles', 1),
-(235, 'Setter Irlandes', 1),
-(236, 'Shar Pei', 1),
-(237, 'Shiba Inu', 1),
-(238, 'Shih Tzu', 1),
-(239, 'Spaniel Tibetano', 1),
-(240, 'Spitz Aleman', 1),
-(241, 'Spitz Japones', 1),
-(242, 'Springer Spaniel Ingles', 1),
-(243, 'Staffordshire Bull Terrier', 1),
-(244, 'Terranova', 1),
-(245, 'Terrier Brasileiro', 1),
-(246, 'Terrier Escoces', 1),
-(247, 'Terrier Irlandes', 1),
-(248, 'Terrier Tibetano', 1),
-(249, 'Vizsla', 1),
-(250, 'Weimaraner', 1),
-(251, 'Welsh Corgi Cardigan', 1),
-(252, 'Welsh Corgi Pembroke', 1),
-(253, 'West Highland White Terrier', 1),
-(254, 'Whippet', 1),
-(255, 'Wolfhound Irlandes', 1),
-(256, 'Yorkshire Terrier', 1),
-(257, 'Otra raza', 1);
+UPDATE pagina SET mostpag = '1', descpag = 'Vista vserrutps.php' WHERE idpag = 12;
+UPDATE pagina SET mostpag = '1', titpag = 'Mis servicios', nompag = 'Mis servicios', descpag = 'Vista vsersercl.php' WHERE idpag = 15;
+UPDATE pagina SET mostpag = '1', titpag = 'Multas', nompag = 'Multas', icopag = 'fa-solid fa-triangle-exclamation', descpag = 'Vista vsersercladm.php' WHERE idpag = 16;
+
 -- ---- 8.8 Paginas visibles por perfil ---------------------------------
 -- Admin (3): todas
 INSERT IGNORE INTO pagxper (idpag, idperf)
@@ -635,7 +493,18 @@ INSERT IGNORE INTO pagxper (idpag, idperf)
 SELECT idpag, 1 FROM pagina
 WHERE idpag IN (1,3,4,7,11,12,13,14,15,17,19);
 
+DELETE FROM pagxper WHERE idpag = 11 AND idperf IN (1, 3);
+DELETE FROM pagxper WHERE idpag = 13 AND idperf IN (1, 3);
+DELETE FROM pagxper WHERE idpag = 14 AND idperf IN (2, 3);
+DELETE FROM pagxper WHERE idpag = 15 AND idperf IN (1, 3);
+DELETE FROM pagxper WHERE idpag = 16 AND idperf IN (1, 2);
+DELETE FROM pagxper WHERE idpag = 12 AND idperf = 3;
+INSERT IGNORE INTO pagxper (idpag, idperf) VALUES (15, 2), (16, 3);
+
 -- ---- 8.9 Usuarios de prueba ------------------------------------------
+-- Nota: en el archivo original habia una linea suelta "Admin123!" (parece la
+-- clave de prueba del admin). Se dejo aqui como comentario; en produccion
+-- cambia estas claves y no las guardes en el script.
 -- (el demo tenia el mismo telefono que el admin y teleu es UNIQUE:
 --  ahora el demo usa 3000000000)
 INSERT IGNORE INTO usuario
@@ -665,8 +534,13 @@ INNER JOIN raza_mascota r ON r.nomraz = 'Mestizo'
 WHERE u.docu = 900000003
   AND NOT EXISTS (SELECT 1 FROM mascotas m WHERE m.iduser = u.iduser AND m.nommasc = 'Luna');
 
-INSERT INTO ruta (nomrut, distrut, iduser, direccion_rut, referencia_rut, idubi, estarut, horaini, horafin, precioini)
-SELECT 'Ruta Chapinero', 3.50, u.iduser, 'Calle 85 # 12-34', 'Frente al parque', 9001, 1, '08:00:00', '10:00:00', 25000
+INSERT INTO ruta (nomrut, distrut, iduser, direccion_rut, referencia_rut, lat_ini, lng_ini,
+                  lat_fin, lng_fin, direccion_fin, referencia_fin, polylinerut, duracion_min,
+                  idubi, estarut, horaini, horafin, precioini, servtipo)
+SELECT 'Ruta Chapinero', 3.50, u.iduser, 'Calle 85 # 12-34', 'Frente al parque',
+   4.6584000, -74.0593000, 4.6768000, -74.0506000,
+   'Parque de la 93', 'Portería', '[[4.6584,-74.0593],[4.6670,-74.0550],[4.6768,-74.0506],[4.6670,-74.0550],[4.6584,-74.0593]]', 25,
+   9001, 1, '08:00:00', '10:00:00', 25000, 'Individual'
 FROM usuario u
 WHERE u.docu = 900000002
   AND NOT EXISTS (SELECT 1 FROM ruta r WHERE r.iduser = u.iduser AND r.nomrut = 'Ruta Chapinero');
