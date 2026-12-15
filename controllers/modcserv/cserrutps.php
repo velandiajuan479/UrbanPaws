@@ -55,6 +55,7 @@ if ($puedeGestionar && $ope === 'save') {
         $referencia_fin = trim((string) ($_POST['referencia_fin'] ?? ''));
         $polylinerut = trim((string) ($_POST['polylinerut'] ?? ''));
         $duracion_min = trim((string) ($_POST['duracion_min'] ?? ''));
+        $servtipo = trim((string) ($_POST['servtipo'] ?? 'Individual'));
 
         if ($nomrut === '') {
             $errores[] = 'El nombre de la ruta es obligatorio.';
@@ -100,6 +101,9 @@ if ($puedeGestionar && $ope === 'save') {
         if (!in_array($estarut, [1, 2], true)) {
             $errores[] = 'El estado de la ruta no es válido.';
         }
+        if (!in_array($servtipo, ['Individual', 'Grupal'], true)) {
+            $errores[] = 'El tipo de servicio no es válido.';
+        }
 
         if ($idrut > 0) {
             $mserrut->setIdrut($idrut);
@@ -131,6 +135,7 @@ if ($puedeGestionar && $ope === 'save') {
             $mserrut->setReferenciaFin($referencia_fin);
             $mserrut->setPolylinerut($polylinerut);
             $mserrut->setDuracionMin((int) $duracion_min);
+            $mserrut->setServtipo($servtipo);
 
             $guardado = $idrut > 0 ? $mserrut->upd() : $mserrut->save();
 

@@ -14,6 +14,7 @@ $pg = isset($_GET['pg']) ? (int) $_GET['pg'] : 1;
 $currentPg = $pg;
 require_once __DIR__ . '/models/conexion.php';
 require_once __DIR__ . '/models/musuperm.php';
+require_once __DIR__ . '/models/env.php';
 $pageTitles = [
     1 => 'Inicio', 2 => 'Administradores', 3 => 'Paseador', 4 => 'Mi perfil',
     5 => 'Usuarios', 6 => 'Validación de paseadores', 7 => 'Datos personales',
@@ -39,6 +40,17 @@ $pageViews = [
     23 => 'vcofpag.php', 24 => 'vcofmod.php', 25 => 'vcofcof.php',
     26 => 'vcofdom.php', 27 => 'vcofval.php', 32 => 'vcofraz.php',
 ];
+$conexionMenu = (new Conexion())->get_conexion();
+$consultaPaginasMenu = $conexionMenu->prepare(
+    "SELECT p.idpag, p.nompag, p.icopag
+     FROM pagina p
+     INNER JOIN modulo m ON m.idmod = p.idmod
+     WHERE m.nommod = :nommod AND m.estamod = 1 AND p.mostpag = 1
+       AND p.idpag NOT IN (8, 23, 24, 25, 26, 27)
+     ORDER BY p.ordpag ASC, p.idpag ASC"
+);
+$consultaPaginasMenu->execute([':nommod' => 'Configuración']);
+$paginasMenuConfiguracion = $consultaPaginasMenu->fetchAll(PDO::FETCH_ASSOC);
 
 // El enrutado respeta la matriz pagxper administrada en pg=2.
 // pg=1 es el inicio del rol: Admin -> hub admin, Paseador -> panel paseador, Cliente -> inicio cliente.
@@ -57,6 +69,8 @@ if ($pg === 1) {
 }
 $viewArchivo = isset($pageViews[$viewKey]) ? __DIR__ . '/views/' . $pageViews[$viewKey] : NULL;
 $viewValida = $viewArchivo !== NULL && is_file($viewArchivo);
+$needsMap = $paginaPermitida && $viewValida && in_array($pg, [11, 12, 13], true);
+$googleMapsKey = $needsMap ? trim((string) up_env('GOOGLE_MAPS_API_KEY', '')) : '';
 ?>
 <!DOCTYPE html>
 <html lang="es">
